@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>CalculadoraDesconto</AssemblyName>
+    <RootNamespace>CalculadoraDesconto.App</RootNamespace>
+    <ApplicationTitle>Calculadora de Desconto</ApplicationTitle>
+    <AssemblyTitle>Calculadora de Desconto</AssemblyTitle>
+    <Product>Calculadora de Desconto</Product>
+    <Description>Calculadora de desconto escolar, offline, para Windows.</Description>
+    <Copyright>Copyright © 2026</Copyright>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <!-- Publicação: ver README.md (dotnet publish, win-x64, self-contained, single file). -->
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CalculadoraDesconto.Core\CalculadoraDesconto.Core.csproj" />
+    <ProjectReference Include="..\CalculadoraDesconto.Data\CalculadoraDesconto.Data.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{571B5DB9-8D7D-4705-A8CB-15AF92DD16ED}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalculadoraDesconto.Core", "src\CalculadoraDesconto.Core\CalculadoraDesconto.Core.csproj", "{86D5F2F2-D520-4FAF-9508-559B9DCE382A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalculadoraDesconto.Data", "src\CalculadoraDesconto.Data\CalculadoraDesconto.Data.csproj", "{20237E7C-C1B9-4F19-AB30-BE9FACDEA27B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{046BD47D-BEC1-4AAA-A9A5-458722129CD0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalculadoraDesconto.Tests", "tests\CalculadoraDesconto.Tests\CalculadoraDesconto.Tests.csproj", "{2B5A5C12-6F92-42AD-AE61-421C1C38341B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalculadoraDesconto.App", "src\CalculadoraDesconto.App\CalculadoraDesconto.App.csproj", "{104AE0ED-894A-4D4F-9F6D-58ED4110A8DA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{86D5F2F2-D520-4FAF-9508-559B9DCE382A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{86D5F2F2-D520-4FAF-9508-559B9DCE382A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{86D5F2F2-D520-4FAF-9508-559B9DCE382A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{86D5F2F2-D520-4FAF-9508-559B9DCE382A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{20237E7C-C1B9-4F19-AB30-BE9FACDEA27B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{20237E7C-C1B9-4F19-AB30-BE9FACDEA27B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{20237E7C-C1B9-4F19-AB30-BE9FACDEA27B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{20237E7C-C1B9-4F19-AB30-BE9FACDEA27B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2B5A5C12-6F92-42AD-AE61-421C1C38341B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2B5A5C12-6F92-42AD-AE61-421C1C38341B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2B5A5C12-6F92-42AD-AE61-421C1C38341B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2B5A5C12-6F92-42AD-AE61-421C1C38341B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{104AE0ED-894A-4D4F-9F6D-58ED4110A8DA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{104AE0ED-894A-4D4F-9F6D-58ED4110A8DA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{104AE0ED-894A-4D4F-9F6D-58ED4110A8DA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{104AE0ED-894A-4D4F-9F6D-58ED4110A8DA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{86D5F2F2-D520-4FAF-9508-559B9DCE382A} = {571B5DB9-8D7D-4705-A8CB-15AF92DD16ED}
+		{20237E7C-C1B9-4F19-AB30-BE9FACDEA27B} = {571B5DB9-8D7D-4705-A8CB-15AF92DD16ED}
+		{2B5A5C12-6F92-42AD-AE61-421C1C38341B} = {046BD47D-BEC1-4AAA-A9A5-458722129CD0}
+		{104AE0ED-894A-4D4F-9F6D-58ED4110A8DA} = {571B5DB9-8D7D-4705-A8CB-15AF92DD16ED}
+	EndGlobalSection
+EndGlobal

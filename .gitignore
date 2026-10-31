@@ -1,0 +1,34 @@
+# Build
+bin/
+obj/
+dist/
+publish/
+*.user
+*.suo
+.vs/
+.idea/
+*.swp
+
+# Testes / cobertura
+TestResults/
+coverage/
+*.trx
+
+# Banco local e backups (nunca versionar dados)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.corrompido-*
+backup/
+
+# Python (tools/)
+__pycache__/
+*.pyc
+
+# Planilha reserva local. Os precos do app estao no seed.
+*.xlsx
+
+# SO
+.DS_Store
+Thumbs.db

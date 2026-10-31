@@ -1,0 +1,106 @@
+# ARCHITECTURE — Arquitetura do sistema
+
+> Nomes dos projetos no código: `Core` (= Domínio), `Data` (= Dados), `App`, `Tests` (= Testes). Todas as escolhas abaixo são **Decisão proposta**; os fatos de negócio vêm da planilha. Ver [TRD](04-TRD.md) para fórmulas e [DATABASE](06-DATABASE.md) para o esquema.
+
+## 1. Visão geral
+
+Aplicativo desktop de processo único, offline, em três camadas com dependências apontando para dentro (UI → Domínio ← Dados).
+
+```mermaid
+flowchart TB
+    subgraph UI["Camada UI - WPF / MVVM"]
+        V["Views XAML: MainWindow, EdicaoPrecosWindow, HistoricoWindow"]
+        VM["ViewModels: MainViewModel, EdicaoPrecosViewModel, HistoricoViewModel"]
+        V <--> VM
+    end
+    subgraph DOM["Camada Dominio - sem dependencias externas"]
+        CALC["DescontoCalculator"]
+        ENT["Entidades: Serie, Acomodacao, Bolsa, EntradaSimulacao, ResultadoSimulacao"]
+        IFACE["Interfaces: IPrecosRepository, ISimulacaoRepository, IParametroRepository"]
+        CALC --> ENT
+    end
+    subgraph DAD["Camada Dados - SQLite"]
+        REPO["Repositorios SQLite"]
+        MIG["Migracoes e Seed"]
+        DB[("dados.db em LOCALAPPDATA")]
+        REPO --> DB
+        MIG --> DB
+    end
+    VM --> CALC
+    VM --> IFACE
+    REPO -. implementa .-> IFACE
+```
+
+## 2. Camadas e responsabilidades
+
+| Camada | Projeto | Responsabilidade | Não pode |
+|---|---|---|---|
+| UI | `CalculadoraDesconto.App` (`net8.0-windows`, WPF) | Telas, bindings, temas, formatação pt-BR, comandos | Conter fórmulas ou SQL |
+| Domínio | `CalculadoraDesconto.Core` (`net8.0`) | Regras RN-01…RN-15, `DescontoCalculator`, entidades, interfaces, parser/formatador pt-BR e gerador de CSV (puros) | Referenciar UI, SQLite ou `System.IO` |
+| Dados | `CalculadoraDesconto.Data` (`net8.0`) | Repositórios, migrações, seed, backup | Conter regras de desconto |
+| Testes | `CalculadoraDesconto.Tests` (xUnit) | Paridade com a planilha, repositórios em memória | — |
+
+## 3. Estrutura de pastas
+
+```text
+calculadora-desconto/
+├── CalculadoraDesconto.sln
+├── Directory.Build.props
+├── docs/                      # os 14 arquivos .md
+├── tools/verifica_casos.py    # confere TC-01…TC-10 com decimal exato
+├── .github/workflows/build.yml
+├── src/
+│   ├── CalculadoraDesconto.Core/
+│   │   ├── Calculo/           # DescontoCalculator, EntradaSimulacao, ResultadoSimulacao, StatusDesconto, Mensagens
+│   │   ├── Modelos/           # Serie, Acomodacao, Bolsa, Simulacao, Alteracoes (+ ValidadorPrecos), Parametros
+│   │   ├── Contratos/         # IPrecosRepository, IParametroRepository, ISimulacaoRepository
+│   │   └── Formatacao/        # ParserMoeda, FormatadorPtBr, Conversao, ExportadorCsv
+│   ├── CalculadoraDesconto.Data/
+│   │   ├── Migracoes/         # 001_inicial.sql (recurso embutido)
+│   │   ├── Seed/              # seed_planilha.sql (recurso embutido)
+│   │   ├── Repositorios/      # PrecosRepository, ParametroRepository, SimulacaoRepository
+│   │   └── BancoLocal.cs      # caminho, conexão, migração, seed, integridade, backup/restauração
+│   └── CalculadoraDesconto.App/   # net8.0-windows, WPF
+│       ├── Views/ ViewModels/ Conversores/ Infra/
+│       ├── Temas/             # Claro.xaml, Escuro.xaml, Estilos.xaml
+│       └── App.xaml(.cs)      # composição manual de dependências, cultura pt-BR
+└── tests/CalculadoraDesconto.Tests/
+```
+
+## 4. Fluxo de uma simulação
+
+1. A `MainViewModel` carrega séries, acomodações e bolsas via `IPrecosRepository` (cache em memória).
+2. Cada mudança de campo resolve Série e Acomodação para valores (`EducInternato`, `ValorAcomodacao`), monta uma `EntradaSimulacao` e chama `DescontoCalculator.Calcular(entrada)`.
+3. O resultado (`ValorTabela`, `DescontoFracao`, `StatusDesconto`) alimenta o cartão de resultado e o banner.
+4. Se o usuário clicar em "Salvar no histórico", o `ISimulacaoRepository` grava um snapshot.
+
+## 5. Decisões de arquitetura
+
+| Decisão | Motivo | Alternativa |
+|---|---|---|
+| MVVM sem framework pesado (comandos próprios ou `CommunityToolkit.Mvvm`) | App pequeno, testável | Code-behind (mais rápido, menos testável) |
+| Composição manual de dependências em `App.xaml.cs` | Poucas classes, sem container | `Microsoft.Extensions.DependencyInjection` |
+| Domínio sem I/O | Testes de paridade rápidos e determinísticos | — |
+| Repositório lê a tabela inteira e cacheia | Tabelas têm poucas dezenas de linhas | Consulta por cálculo |
+| Preços entram no calculador via `EntradaSimulacao` | Cálculo não conhece o banco | Calculador buscar preços sozinho |
+| Sem log em rede; log opcional em arquivo local (`logs\app.log`) | RNF-01 | — |
+
+## 6. Empacotamento
+
+| Item | Proposta |
+|---|---|
+| Comando | `dotnet publish src/CalculadoraDesconto.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true` |
+| Saída | `src/CalculadoraDesconto.App/bin/Release/net8.0-windows/win-x64/publish/CalculadoraDesconto.App.exe` |
+| Nome final | `CalculadoraDesconto.exe` (via `<AssemblyName>`) |
+| Dados | Não vão dentro do `.exe`; criados em `%LOCALAPPDATA%\CalculadoraDesconto\` |
+| Atualização | Substituir o `.exe`; migrações do banco rodam sozinhas |
+| Opcional | Instalador (Inno Setup/MSIX) e assinatura na Fase 4 |
+
+## 7. Qualidades arquiteturais
+
+| Atributo | Como é atendido |
+|---|---|
+| Testabilidade | Domínio puro; UI fina |
+| Manutenção | Preços no banco, regras em um único lugar (`DescontoCalculator`) |
+| Segurança | Sem rede, SQL parametrizado, ver [SECURITY](13-SECURITY.md) |
+| Portabilidade | Domínio e Dados em `net8.0` puro; só a UI é Windows |

@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Tokens do DESIGN-SYSTEM §3 (tema Claro). As duas versões têm exatamente as mesmas chaves. -->
+    <SolidColorBrush x:Key="BrushFundo" Color="#F5F6F8"/>
+    <SolidColorBrush x:Key="BrushSuperficie" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BrushTexto" Color="#1B1F24"/>
+    <SolidColorBrush x:Key="BrushTextoSuave" Color="#5A6472"/>
+    <SolidColorBrush x:Key="BrushPrimaria" Color="#1F5FBF"/>
+    <SolidColorBrush x:Key="BrushSobrePrimaria" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BrushBordaCampo" Color="#6B7482"/>
+    <SolidColorBrush x:Key="BrushSucesso" Color="#1B6E34"/>
+    <SolidColorBrush x:Key="BrushSucessoFundo" Color="#E6F4EA"/>
+    <SolidColorBrush x:Key="BrushErro" Color="#A8231B"/>
+    <SolidColorBrush x:Key="BrushErroFundo" Color="#FDECEA"/>
+    <SolidColorBrush x:Key="BrushAviso" Color="#7A5000"/>
+    <SolidColorBrush x:Key="BrushAvisoFundo" Color="#FFF4D6"/>
+    <!-- Token adicional (decoração de cartões e linhas; não carrega informação). -->
+    <SolidColorBrush x:Key="BrushBordaSuave" Color="#D5D9E0"/>
+</ResourceDictionary>

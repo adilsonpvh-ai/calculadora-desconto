@@ -1,0 +1,218 @@
+<Window x:Class="CalculadoraDesconto.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:CalculadoraDesconto.App.ViewModels"
+        xmlns:conv="clr-namespace:CalculadoraDesconto.App.Conversores"
+        Title="Calculadora de Desconto"
+        Width="680" Height="800" MinWidth="560" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Style="{StaticResource EstiloJanela}"
+        UseLayoutRounding="True"
+        AutomationProperties.Name="Calculadora de Desconto">
+    <Window.InputBindings>
+        <KeyBinding Key="L" Modifiers="Control" Command="{Binding LimparCommand}"/>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SalvarHistoricoCommand}"/>
+        <KeyBinding Key="H" Modifiers="Control" Command="{Binding AbrirHistoricoCommand}"/>
+        <KeyBinding Key="P" Modifiers="Control" Command="{Binding EditarPrecosCommand}"/>
+    </Window.InputBindings>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/> <!-- cabeçalho -->
+                <RowDefinition Height="Auto"/> <!-- campos -->
+                <RowDefinition Height="Auto"/> <!-- resultado -->
+                <RowDefinition Height="Auto"/> <!-- banner -->
+                <RowDefinition Height="Auto"/> <!-- botões -->
+                <RowDefinition Height="Auto"/> <!-- status -->
+            </Grid.RowDefinitions>
+
+            <!-- Ordem de Tab: campos → Limpar → Salvar → (cabeçalho) Histórico → Tema → Editar preços. Os TabIndex dos contêineres (0, 1, 2) definem essa ordem. -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,24" LastChildFill="True" KeyboardNavigation.TabIndex="2">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Editar preços" Command="{Binding EditarPrecosCommand}" Margin="0,0,8,0"
+                            KeyboardNavigation.TabIndex="9" ToolTip="Editar preços (Ctrl+P)"
+                            AutomationProperties.Name="Editar preços"/>
+                    <Button Content="Histórico" Command="{Binding AbrirHistoricoCommand}" Margin="0,0,8,0"
+                            KeyboardNavigation.TabIndex="7" ToolTip="Histórico de simulações (Ctrl+H)"
+                            AutomationProperties.Name="Histórico"/>
+                    <ComboBox Width="120" ItemsSource="{Binding Temas}" SelectedItem="{Binding TemaSelecionado}"
+                              KeyboardNavigation.TabIndex="8" AutomationProperties.Name="Tema"
+                              ToolTip="Tema: Sistema, Claro ou Escuro">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={x:Static conv:RotuloTemaConverter.Instancia}}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+                <TextBlock Text="Calculadora de Desconto" Style="{StaticResource TextoTitulo}" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <!-- Campos -->
+            <Grid Grid.Row="1" KeyboardNavigation.TabIndex="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Label Grid.Row="0" Grid.Column="0" Content="Série" Target="{Binding ElementName=CampoSerie}"/>
+                <ComboBox x:Name="CampoSerie" Grid.Row="0" Grid.Column="1" Margin="0,0,0,12"
+                          ItemsSource="{Binding Series}" SelectedItem="{Binding SerieSelecionada}"
+                          DisplayMemberPath="Nome"
+                          KeyboardNavigation.TabIndex="0" AutomationProperties.Name="Série"/>
+
+                <Label Grid.Row="1" Grid.Column="0" Content="Bolsa" Target="{Binding ElementName=CampoBolsa}"/>
+                <ComboBox x:Name="CampoBolsa" Grid.Row="1" Grid.Column="1" Margin="0,0,0,12"
+                          ItemsSource="{Binding Bolsas}" SelectedItem="{Binding BolsaSelecionada}"
+                          DisplayMemberPath="Rotulo"
+                          KeyboardNavigation.TabIndex="1" AutomationProperties.Name="Bolsa"/>
+
+                <Label Grid.Row="2" Grid.Column="0" Content="Acomodação" Target="{Binding ElementName=CampoAcomodacao}"/>
+                <Grid Grid.Row="2" Grid.Column="1" Margin="0,0,0,12">
+                    <ComboBox x:Name="CampoAcomodacao"
+                              ItemsSource="{Binding Acomodacoes}" SelectedItem="{Binding AcomodacaoSelecionada}"
+                              DisplayMemberPath="Nome"
+                              KeyboardNavigation.TabIndex="2" AutomationProperties.Name="Acomodação"/>
+                </Grid>
+
+                <Label Grid.Row="3" Grid.Column="0" Content="Valor Acordo" Target="{Binding ElementName=CampoValorAcordo}"/>
+                <Grid Grid.Row="3" Grid.Column="1">
+                    <TextBox x:Name="CampoValorAcordo"
+                             Text="{Binding ValorAcordoTexto, UpdateSourceTrigger=PropertyChanged}"
+                             HorizontalContentAlignment="Right" Padding="40,4,10,4" InputScope="Number"
+                             KeyboardNavigation.TabIndex="3" AutomationProperties.Name="Valor Acordo"
+                             AutomationProperties.HelpText="Digite o valor negociado, por exemplo 2.179,02"
+                             LostFocus="CampoValorAcordo_LostFocus">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding TemErroValorAcordo}" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BrushErro}"/>
+                                        <Setter Property="BorderThickness" Value="2"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <TextBlock Text="R$" Margin="12,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                               IsHitTestVisible="False" Foreground="{DynamicResource BrushTextoSuave}"/>
+                </Grid>
+
+                <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,4,0,0"
+                            Visibility="{Binding TemErroValorAcordo, Converter={StaticResource BoolParaVisibilidade}}">
+                    <TextBlock Style="{StaticResource TextoErro}" AutomationProperties.LiveSetting="Polite">
+                        <Run Text="✖ " FontFamily="{StaticResource FonteIcone}"/><Run Text="{Binding ErroValorAcordo, Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+
+            <!-- Resultado -->
+            <Border Grid.Row="2" Style="{StaticResource Cartao}" Margin="0,24,0,12">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                            <TextBlock Text="Acomd. + Educacional" Style="{StaticResource TextoRotuloResultado}"/>
+                            <TextBlock Text="{Binding ValorTabelaTexto}" Style="{StaticResource TextoResultado}"
+                                       AutomationProperties.Name="Valor de tabela"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="%Desconto Aplicado" Style="{StaticResource TextoRotuloResultado}"/>
+                            <TextBlock Text="{Binding DescontoTexto}" Style="{StaticResource TextoResultado}"
+                                       AutomationProperties.Name="Percentual de desconto aplicado"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Banner de validação: verde (válido), neutro (sem desconto), vermelho (inválido). Ícone + texto, nunca só cor. -->
+            <Border Grid.Row="3" Margin="0,0,0,16" Padding="16,12" CornerRadius="12" BorderThickness="1"
+                    AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Validação do desconto"
+                    Visibility="{Binding BannerVisivel, Converter={StaticResource BoolParaVisibilidade}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource BrushSuperficie}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource BrushBordaSuave}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BannerEstado}" Value="{x:Static vm:EstadoBanner.Sucesso}">
+                                <Setter Property="Background" Value="{DynamicResource BrushSucessoFundo}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource BrushSucesso}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding BannerEstado}" Value="{x:Static vm:EstadoBanner.Neutro}">
+                                <Setter Property="Background" Value="{DynamicResource BrushAvisoFundo}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource BrushAviso}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding BannerEstado}" Value="{x:Static vm:EstadoBanner.Erro}">
+                                <Setter Property="Background" Value="{DynamicResource BrushErroFundo}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource BrushErro}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding BannerIcone}" FontFamily="{StaticResource FonteIcone}" FontSize="20"
+                               VerticalAlignment="Top" Margin="0,0,10,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource BrushTexto}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding BannerEstado}" Value="{x:Static vm:EstadoBanner.Sucesso}">
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushSucesso}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding BannerEstado}" Value="{x:Static vm:EstadoBanner.Neutro}">
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushAviso}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding BannerEstado}" Value="{x:Static vm:EstadoBanner.Erro}">
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushErro}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="{Binding BannerTexto}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="520">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource BrushTexto}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding BannerEstado}" Value="{x:Static vm:EstadoBanner.Sucesso}">
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushSucesso}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding BannerEstado}" Value="{x:Static vm:EstadoBanner.Neutro}">
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushAviso}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding BannerEstado}" Value="{x:Static vm:EstadoBanner.Erro}">
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushErro}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- Ações -->
+            <Grid Grid.Row="4" KeyboardNavigation.TabIndex="1">
+                <Button Content="Limpar" Command="{Binding LimparCommand}" HorizontalAlignment="Left"
+                        KeyboardNavigation.TabIndex="5" ToolTip="Limpar (Ctrl+L)" AutomationProperties.Name="Limpar"/>
+                <Button Content="Salvar no histórico" Command="{Binding SalvarHistoricoCommand}" HorizontalAlignment="Right"
+                        Style="{StaticResource BotaoPrimario}"
+                        KeyboardNavigation.TabIndex="6" ToolTip="Salvar no histórico (Ctrl+S)"
+                        AutomationProperties.Name="Salvar no histórico"/>
+            </Grid>
+
+            <TextBlock Grid.Row="5" Text="{Binding MensagemStatus}" Style="{StaticResource TextoNota}" Margin="0,12,0,0"
+                       AutomationProperties.LiveSetting="Polite"/>
+        </Grid>
+    </ScrollViewer>
+</Window>

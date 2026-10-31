@@ -1,0 +1,45 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-test-publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restaurar
+        run: dotnet restore
+
+      - name: Compilar (Release)
+        run: dotnet build -c Release --no-restore
+
+      - name: Testar
+        run: dotnet test -c Release --no-build --verbosity normal
+
+      - name: Publicar .exe único (win-x64, self-contained)
+        run: >
+          dotnet publish src/CalculadoraDesconto.App -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+
+      - name: SHA-256 do executável
+        shell: pwsh
+        run: |
+          $hash = Get-FileHash dist/CalculadoraDesconto.exe -Algorithm SHA256
+          "$($hash.Hash)  CalculadoraDesconto.exe" | Tee-Object -FilePath dist/CalculadoraDesconto.exe.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CalculadoraDesconto-win-x64
+          path: |
+            dist/CalculadoraDesconto.exe
+            dist/CalculadoraDesconto.exe.sha256
+          if-no-files-found: error
