@@ -17,6 +17,11 @@ public class FormatacaoTests
     [InlineData(" 1.234.567,89 ", "1234567.89")]
     [InlineData("0,01", "0.01")]
     [InlineData("9.999.999,99", "9999999.99")]
+    [InlineData("1200'", "1200")]
+    [InlineData("1200.50", "1200.50")]
+    [InlineData("2179.02", "2179.02")]
+    [InlineData("2179.2", "2179.2")]
+    [InlineData("1200,", "1200")]
     public void ParserMoeda_aceita_formatos_pt_BR(string texto, string esperado)
     {
         Assert.True(ParserMoeda.TentarConverter(texto, out decimal v));
@@ -28,7 +33,6 @@ public class FormatacaoTests
     [InlineData("   ")]
     [InlineData(null)]
     [InlineData("abc")]
-    [InlineData("2179.02")]      // ponto decimal ambíguo: rejeitado
     [InlineData("2,179.02")]
     [InlineData("1.23,45")]      // agrupamento inválido
     [InlineData("-5,00")]
@@ -40,6 +44,18 @@ public class FormatacaoTests
     {
         Assert.False(ParserMoeda.TentarConverter(texto, out decimal v));
         Assert.Equal(0m, v);
+    }
+
+    [Theory]
+    [InlineData("1200'", "1200,")]
+    [InlineData("1200.50", "1200,50")]
+    [InlineData("2179.2", "2179,2")]
+    [InlineData("2.179", "2.179")]
+    [InlineData("2.179,02", "2.179,02")]
+    [InlineData("1.200.50", "1.200,50")]
+    public void AjustarSeparador_troca_apostrofo_e_ponto_decimal_e_preserva_milhar(string texto, string esperado)
+    {
+        Assert.Equal(esperado, ParserMoeda.AjustarSeparador(texto));
     }
 
     [Fact]

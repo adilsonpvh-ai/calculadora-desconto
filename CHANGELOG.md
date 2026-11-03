@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — 2026-11-03
+
+- Campos de dinheiro trocam apóstrofo e ponto decimal por vírgula sozinhos. `1200'` e `1200.50` passam a valer. O ponto de milhar (`2.179`) permanece.
+
 ## 1.1.0 — 2026-11-03
 
 - Calculadora de Escola: tabela = mensalidade × (1 − bolsa); desconto sobre a mensalidade. Sem acomodação.

@@ -130,7 +130,7 @@ public sealed class MainViewModel : ObservableObject
         get => _valorAcordoTexto;
         set
         {
-            if (!Set(ref _valorAcordoTexto, value ?? "")) return;
+            if (!Set(ref _valorAcordoTexto, ParserMoeda.AjustarSeparador(value))) return;
             _acordoTocado = true;
             Recalcular();
         }

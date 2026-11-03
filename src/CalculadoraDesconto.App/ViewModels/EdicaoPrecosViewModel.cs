@@ -30,7 +30,7 @@ public sealed class CampoPreco : ObservableObject
         get => _texto;
         set
         {
-            if (!Set(ref _texto, value ?? "")) return;
+            if (!Set(ref _texto, ParserMoeda.AjustarSeparador(value))) return;
             Notificar(nameof(Erro));
             Notificar(nameof(Valido));
             Notificar(nameof(Alterado));
@@ -228,13 +228,13 @@ public sealed class EdicaoPrecosViewModel : ObservableObject
     public string NovoPrecoPrincipalTexto
     {
         get => _novoPrecoPrincipalTexto;
-        set => Set(ref _novoPrecoPrincipalTexto, value ?? "");
+        set => Set(ref _novoPrecoPrincipalTexto, ParserMoeda.AjustarSeparador(value));
     }
 
     public string NovoPensTexto
     {
         get => _novoPensTexto;
-        set => Set(ref _novoPensTexto, value ?? "");
+        set => Set(ref _novoPensTexto, ParserMoeda.AjustarSeparador(value));
     }
 
     public ICommand SalvarCommand { get; }
