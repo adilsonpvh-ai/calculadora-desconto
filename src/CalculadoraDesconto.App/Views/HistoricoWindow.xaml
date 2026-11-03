@@ -42,6 +42,7 @@
                       AutomationProperties.Name="Simulações salvas">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Data/hora" Binding="{Binding DataHoraTexto}" Width="Auto"/>
+                    <DataGridTextColumn Header="Modalidade" Binding="{Binding ModalidadeTexto}" Width="Auto"/>
                     <DataGridTextColumn Header="Série" Binding="{Binding Serie}" Width="Auto"/>
                     <DataGridTextColumn Header="Bolsa" Binding="{Binding BolsaTexto}" Width="Auto"/>
                     <DataGridTextColumn Header="Acomodação" Binding="{Binding Acomodacao}" Width="Auto"/>

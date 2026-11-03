@@ -21,14 +21,15 @@ public sealed class SimulacaoRepository : ISimulacaoRepository
         using var conexao = _banco.Abrir();
         using var cmd = conexao.CreateCommand();
         cmd.CommandText = """
-            INSERT INTO simulacao (data_hora, ano_letivo, serie, bolsa_bp, acomodacao,
+            INSERT INTO simulacao (data_hora, ano_letivo, modalidade, serie, bolsa_bp, acomodacao,
                                    valor_educ_cent, valor_acomodacao_cent, valor_tabela_cent, valor_acordo_cent,
                                    desconto_pct_bp, status, valido)
-            VALUES ($dh, $ano, $serie, $bolsa, $acomod, $educ, $vac, $tab, $acordo, $desc, $status, $valido);
+            VALUES ($dh, $ano, $mod, $serie, $bolsa, $acomod, $educ, $vac, $tab, $acordo, $desc, $status, $valido);
             SELECT last_insert_rowid();
             """;
         cmd.Parameters.AddWithValue("$dh", s.DataHora.ToString(FormatoData, CultureInfo.InvariantCulture));
         cmd.Parameters.AddWithValue("$ano", s.AnoLetivo);
+        cmd.Parameters.AddWithValue("$mod", s.Modalidade.ToString());
         cmd.Parameters.AddWithValue("$serie", s.Serie);
         cmd.Parameters.AddWithValue("$bolsa", Conversao.FracaoParaBp(s.Bolsa));
         cmd.Parameters.AddWithValue("$acomod", s.Acomodacao);
@@ -47,7 +48,7 @@ public sealed class SimulacaoRepository : ISimulacaoRepository
         using var conexao = _banco.Abrir();
         using var cmd = conexao.CreateCommand();
         cmd.CommandText = $"""
-            SELECT id, data_hora, ano_letivo, serie, bolsa_bp, acomodacao, valor_educ_cent,
+            SELECT id, data_hora, ano_letivo, modalidade, serie, bolsa_bp, acomodacao, valor_educ_cent,
                    valor_acomodacao_cent, valor_tabela_cent, valor_acordo_cent, desconto_pct_bp, status
             FROM simulacao{ClausulaWhere(cmd, filtro)}
             ORDER BY data_hora DESC, id DESC LIMIT $limite OFFSET $deslocamento;
@@ -63,15 +64,16 @@ public sealed class SimulacaoRepository : ISimulacaoRepository
                 Id: r.GetInt64(0),
                 DataHora: DateTime.ParseExact(r.GetString(1), FormatoData, CultureInfo.InvariantCulture),
                 AnoLetivo: r.GetInt32(2),
-                Serie: r.GetString(3),
-                Bolsa: Conversao.BpParaFracao(r.GetInt64(4)),
-                Acomodacao: r.GetString(5),
-                ValorEducacional: Conversao.DeCentavos(r.GetInt64(6)),
-                ValorAcomodacao: Conversao.DeCentavos(r.GetInt64(7)),
-                ValorTabela: Conversao.DeCentavos(r.GetInt64(8)),
-                ValorAcordo: Conversao.DeCentavos(r.GetInt64(9)),
-                DescontoFracao: Conversao.BpParaFracao(r.GetInt64(10)),
-                Status: Enum.Parse<StatusDesconto>(r.GetString(11))));
+                Modalidade: Enum.Parse<Modalidade>(r.GetString(3)),
+                Serie: r.GetString(4),
+                Bolsa: Conversao.BpParaFracao(r.GetInt64(5)),
+                Acomodacao: r.GetString(6),
+                ValorEducacional: Conversao.DeCentavos(r.GetInt64(7)),
+                ValorAcomodacao: Conversao.DeCentavos(r.GetInt64(8)),
+                ValorTabela: Conversao.DeCentavos(r.GetInt64(9)),
+                ValorAcordo: Conversao.DeCentavos(r.GetInt64(10)),
+                DescontoFracao: Conversao.BpParaFracao(r.GetInt64(11)),
+                Status: Enum.Parse<StatusDesconto>(r.GetString(12))));
         }
         return lista;
     }
@@ -86,7 +88,8 @@ public sealed class SimulacaoRepository : ISimulacaoRepository
 
     public IReadOnlyList<string> ListarSeriesDistintas() => ListarDistintos("serie");
 
-    public IReadOnlyList<string> ListarAcomodacoesDistintas() => ListarDistintos("acomodacao");
+    public IReadOnlyList<string> ListarAcomodacoesDistintas() =>
+        ListarDistintos("acomodacao").Where(a => a != Simulacao.AcomodacaoAusente).ToList();
 
     private IReadOnlyList<string> ListarDistintos(string coluna)
     {

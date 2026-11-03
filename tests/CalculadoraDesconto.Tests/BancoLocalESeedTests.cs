@@ -25,7 +25,8 @@ public class BancoLocalESeedTests : IDisposable
         foreach (string esperado in new[] { "schema_versao", "serie", "acomodacao", "bolsa", "parametro", "simulacao", "vw_serie_internato" })
             Assert.Contains(esperado, objetos);
 
-        Assert.Equal(1L, Escalar(c, "SELECT MAX(versao) FROM schema_versao;"));
+        Assert.Equal(2L, Escalar(c, "SELECT MAX(versao) FROM schema_versao;"));
+        Assert.Equal(1L, Escalar(c, "SELECT COUNT(*) FROM pragma_table_info('simulacao') WHERE name = 'modalidade';"));
         Assert.Equal(1L, Escalar(c, "PRAGMA foreign_keys;"));
     }
 
@@ -61,9 +62,9 @@ public class BancoLocalESeedTests : IDisposable
         Assert.Equal(esperado, series.Select(s => (s.Nome, s.EducInternato, s.PensInternato, s.EducExternato)));
         Assert.Equal(Enumerable.Range(1, 12), series.Select(s => s.Ordem));
 
-        // A calculadora usa só o Internato: 5º, 6º, 7º, 8º, 9º, 1º E.M, 2º E.M, 3º E.M (RN-08).
         Assert.Equal(new[] { "5º", "6º", "7º", "8º", "9º", "1º E.M", "2º E.M", "3º E.M" },
-            series.Where(s => s.UsadaNaCalculadora).Select(s => s.Nome));
+            series.Where(s => s.PertenceA(Modalidade.Internato)).Select(s => s.Nome));
+        Assert.Equal(12, series.Count(s => s.PertenceA(Modalidade.Escola)));
     }
 
     [Fact]
@@ -93,7 +94,7 @@ public class BancoLocalESeedTests : IDisposable
         Assert.Empty(repo.ObterSeries(2030));
         Assert.Equal(3, repo.ObterBolsas().Count);
         using var c = _banco.Abrir();
-        Assert.Equal(1L, Escalar(c, "SELECT COUNT(*) FROM schema_versao;"));
+        Assert.Equal(2L, Escalar(c, "SELECT COUNT(*) FROM schema_versao;"));
     }
 
     [Fact]
@@ -115,7 +116,7 @@ public class BancoLocalESeedTests : IDisposable
         var vip2 = repo.ObterAcomodacoes(2026).Single(a => a.Nome == "VIP 2");
 
         repo.SalvarAlteracoes(
-            new[] { new AlteracaoSerie(serie5.Id, 500m, 1800m) },
+            new[] { new AlteracaoSerie(serie5.Id, "5º", 500m, 1800m) },
             new[] { new AlteracaoAcomodacao(vip2.Id, 2300.55m) });
 
         var s2 = repo.ObterSeries(2026).Single(s => s.Nome == "5º");
@@ -132,7 +133,7 @@ public class BancoLocalESeedTests : IDisposable
         var basico = repo.ObterAcomodacoes(2026).Single(a => a.Nome == "Básico");
 
         Assert.Throws<ArgumentException>(() => repo.SalvarAlteracoes(
-            new[] { new AlteracaoSerie(serie5.Id, 999m, 1726m) },
+            new[] { new AlteracaoSerie(serie5.Id, "5º", 999m, 1726m) },
             new[] { new AlteracaoAcomodacao(basico.Id, 0m) }));
 
         Assert.Equal(480m, repo.ObterSeries(2026).Single(s => s.Nome == "5º").EducInternato);
@@ -146,7 +147,7 @@ public class BancoLocalESeedTests : IDisposable
         var serie5 = repo.ObterSeries(2026).Single(s => s.Nome == "5º");
 
         Assert.Throws<InvalidOperationException>(() => repo.SalvarAlteracoes(
-            new[] { new AlteracaoSerie(serie5.Id, 999m, 1726m) },
+            new[] { new AlteracaoSerie(serie5.Id, "5º", 999m, 1726m) },
             new[] { new AlteracaoAcomodacao(9999, 1m) }));
 
         Assert.Equal(480m, repo.ObterSeries(2026).Single(s => s.Nome == "5º").EducInternato);
@@ -161,7 +162,7 @@ public class BancoLocalESeedTests : IDisposable
 
         var s5 = repo.ObterSeries(2026).Single(s => s.Nome == "5º");
         var b = repo.ObterAcomodacoes(2026).Single(a => a.Nome == "Básico");
-        var r = DescontoCalculator.Calcular(new EntradaSimulacao(s5.EducInternato!.Value, b.Valor, 0m, 2179.02m));
+        var r = DescontoCalculator.Calcular(new EntradaSimulacao(Modalidade.Internato, s5.EducInternato!.Value, b.Valor, 0m, 2179.02m));
 
         Assert.Equal(2280m, r.ValorTabela);
     }
@@ -180,7 +181,7 @@ public class BancoLocalESeedTests : IDisposable
     // ---------- Histórico ----------
 
     private static Simulacao Sim(DateTime dh, string serie = "5º", StatusDesconto st = StatusDesconto.Valido) =>
-        new(0, dh, 2026, serie, 0.5m, "Básico", 480m, 1726m, 2206m, 2179.02m, -0.0156315m, st);
+        new(0, dh, 2026, Modalidade.Internato, serie, 0.5m, "Básico", 480m, 1726m, 2206m, 2179.02m, -0.0156315m, st);
 
     [Fact]
     public void Historico_grava_snapshot_e_le_de_volta()
@@ -195,6 +196,7 @@ public class BancoLocalESeedTests : IDisposable
         Assert.Equal((480m, 1726m, 2206m, 2179.02m), (lido.ValorEducacional, lido.ValorAcomodacao, lido.ValorTabela, lido.ValorAcordo));
         Assert.Equal(-0.0156m, lido.DescontoFracao); // armazenado em centésimos de ponto percentual (−156 bp)
         Assert.Equal(StatusDesconto.Valido, lido.Status);
+        Assert.Equal(Modalidade.Internato, lido.Modalidade);
     }
 
     [Fact]
@@ -271,7 +273,7 @@ public class BancoLocalESeedTests : IDisposable
     {
         var repo = new SimulacaoRepository(_banco);
         repo.Adicionar(Sim(new DateTime(2026, 1, 10, 8, 0, 0), "5º"));
-        repo.Adicionar(new Simulacao(0, new DateTime(2026, 6, 1, 12, 0, 0), 2026, "6º", 0m, "VIP 1",
+        repo.Adicionar(new Simulacao(0, new DateTime(2026, 6, 1, 12, 0, 0), 2026, Modalidade.Internato, "6º", 0m, "VIP 1",
             480m, 1984m, 2464m, 2000m, -0.2m, StatusDesconto.Valido));
         repo.Adicionar(Sim(new DateTime(2027, 1, 2, 8, 0, 0), "5º"));
 
@@ -282,6 +284,75 @@ public class BancoLocalESeedTests : IDisposable
         Assert.Equal(new[] { "5º", "6º" }, repo.ListarSeriesDistintas());
         Assert.Contains("VIP 1", repo.ListarAcomodacoesDistintas());
         Assert.Equal(0, repo.Contar(new FiltroSimulacao(null, null, "9º", "VIP 2")));
+    }
+
+    [Fact]
+    public void Historico_escola_aceita_acomodacao_zero_e_nao_entra_no_filtro()
+    {
+        var repo = new SimulacaoRepository(_banco);
+        repo.Adicionar(new Simulacao(0, new DateTime(2026, 3, 1, 8, 0, 0), 2026, Modalidade.Escola, "1º", 0m,
+            Simulacao.AcomodacaoAusente, 450m, 0m, 450m, 450m, 0m, StatusDesconto.Zero));
+
+        var lido = Assert.Single(repo.Listar(10, 0));
+        Assert.Equal(Modalidade.Escola, lido.Modalidade);
+        Assert.Equal(0m, lido.ValorAcomodacao);
+        Assert.Equal(Simulacao.AcomodacaoAusente, lido.Acomodacao);
+        Assert.DoesNotContain(Simulacao.AcomodacaoAusente, repo.ListarAcomodacoesDistintas());
+    }
+
+    [Fact]
+    public void Series_incluir_renomear_e_excluir_por_modo()
+    {
+        var repo = new PrecosRepository(_banco);
+
+        long id = repo.IncluirEscola(2026, "Infantil", 300m);
+        var infantil = repo.ObterSeries(2026).Single(s => s.Nome == "Infantil");
+        Assert.Equal(id, infantil.Id);
+        Assert.False(infantil.PertenceA(Modalidade.Internato));
+        Assert.Equal(300m, infantil.EducExternato);
+        Assert.Equal(13, infantil.Ordem);
+
+        long id1 = repo.IncluirInternato(2026, "1º", 100m, 0m);
+        var primeiro = repo.ObterSeries(2026).Single(s => s.Nome == "1º");
+        Assert.Equal(id1, primeiro.Id);
+        Assert.Equal((100m, 0m, 450m), (primeiro.EducInternato, primeiro.PensInternato, primeiro.EducExternato));
+
+        Assert.Throws<ArgumentException>(() => repo.IncluirEscola(2026, "1º", 400m));
+        Assert.Throws<ArgumentException>(() => repo.IncluirEscola(2026, "Extra", 0m));
+
+        repo.SalvarAlteracoes(
+            Array.Empty<AlteracaoSerie>(),
+            Array.Empty<AlteracaoAcomodacao>(),
+            new[] { new AlteracaoSerieEscola(infantil.Id, "Maternal", 320m) });
+        var maternal = repo.ObterSeries(2026).Single(s => s.Id == infantil.Id);
+        Assert.Equal(("Maternal", 320m), (maternal.Nome, maternal.EducExternato));
+        Assert.False(maternal.PertenceA(Modalidade.Internato));
+
+        var s5 = repo.ObterSeries(2026).Single(s => s.Nome == "5º");
+        repo.ExcluirSerie(s5.Id, Modalidade.Escola);
+        var s5b = repo.ObterSeries(2026).Single(s => s.Id == s5.Id);
+        Assert.False(s5b.PertenceA(Modalidade.Escola));
+        Assert.Equal(480m, s5b.EducInternato);
+
+        repo.ExcluirSerie(s5.Id, Modalidade.Internato);
+        Assert.DoesNotContain(repo.ObterSeries(2026), s => s.Id == s5.Id);
+
+        var s6 = repo.ObterSeries(2026).Single(s => s.Nome == "6º");
+        var s7 = repo.ObterSeries(2026).Single(s => s.Nome == "7º");
+        var s8 = repo.ObterSeries(2026).Single(s => s.Nome == "8º");
+        repo.SalvarAlteracoes(
+            new[]
+            {
+                new AlteracaoSerie(s6.Id, "Sexto", s6.EducInternato!.Value, s6.PensInternato!.Value),
+                new AlteracaoSerie(s7.Id, "8º", s7.EducInternato!.Value, s7.PensInternato!.Value),
+                new AlteracaoSerie(s8.Id, "7º", s8.EducInternato!.Value, s8.PensInternato!.Value),
+            },
+            Array.Empty<AlteracaoAcomodacao>());
+
+        Assert.Equal("Sexto", repo.ObterSeries(2026).Single(s => s.Id == s6.Id).Nome);
+        Assert.Equal(480m, repo.ObterSeries(2026).Single(s => s.Id == s6.Id).EducExternato);
+        Assert.Equal("8º", repo.ObterSeries(2026).Single(s => s.Id == s7.Id).Nome);
+        Assert.Equal("7º", repo.ObterSeries(2026).Single(s => s.Id == s8.Id).Nome);
     }
 
     // ---------- Arquivo, backup e integridade ----------

@@ -3,8 +3,8 @@ using CalculadoraDesconto.Core.Calculo;
 namespace CalculadoraDesconto.Core.Modelos;
 
 /// <summary>
-/// Série com os preços do ano letivo (aba Dados). A calculadora usa só o Internato: séries com <see cref="EducInternato"/>
-/// (5º a 3º E.M). <see cref="EducExternato"/> e as séries 1º–4º são apenas dados de referência da aba Dados, não usados no cálculo.
+/// Série do ano letivo (aba Dados). A mesma ficha pode ter preço de Internato, de Escola, ou dos dois.
+/// O nome é único no ano: renomear vale para os dois modos.
 /// </summary>
 public sealed record Serie(
     long Id,
@@ -15,8 +15,13 @@ public sealed record Serie(
     decimal? PensInternato,
     decimal? EducExternato)
 {
-    /// <summary>True para as séries da calculadora (têm Educ. Internato).</summary>
-    public bool UsadaNaCalculadora => EducInternato.HasValue;
+    /// <summary>True quando a série entra na calculadora do modo pedido.</summary>
+    public bool PertenceA(Modalidade modalidade) => modalidade switch
+    {
+        Modalidade.Internato => EducInternato.HasValue,
+        Modalidade.Escola => EducExternato.HasValue,
+        _ => throw new ArgumentOutOfRangeException(nameof(modalidade), modalidade, RotulosModalidade.NaoTratada(modalidade)),
+    };
 
     public override string ToString() => Nome;
 }
@@ -37,6 +42,7 @@ public sealed record Simulacao(
     long Id,
     DateTime DataHora,
     int AnoLetivo,
+    Modalidade Modalidade,
     string Serie,
     decimal Bolsa,
     string Acomodacao,
@@ -47,6 +53,9 @@ public sealed record Simulacao(
     decimal DescontoFracao,
     StatusDesconto Status)
 {
+    /// <summary>Texto gravado no lugar da acomodação quando a simulação é da Escola.</summary>
+    public const string AcomodacaoAusente = "—";
+
     public bool EhValido => Status is StatusDesconto.Valido or StatusDesconto.Zero;
 }
 

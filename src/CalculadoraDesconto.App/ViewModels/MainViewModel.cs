@@ -17,8 +17,8 @@ public enum EstadoBanner
 }
 
 /// <summary>
-/// Tela principal (aba "Calculadora VIP 2" da planilha). Não calcula nada: resolve os valores selecionados e delega a
-/// <see cref="DescontoCalculator"/> (RULES §2.4). Só Internato: séries 5º a 3º E.M.
+/// Tela principal. Não calcula nada: resolve os valores selecionados e delega a
+/// <see cref="DescontoCalculator"/> (RULES §2.4). Internato e Escola usam fórmulas diferentes.
 /// </summary>
 public sealed class MainViewModel : ObservableObject
 {
@@ -34,6 +34,7 @@ public sealed class MainViewModel : ObservableObject
     private int _anoLetivo;
     private bool _atualizando;
     private bool _acordoTocado;
+    private Modalidade _modalidade = Modalidade.Internato;
 
     private IReadOnlyList<Serie> _series = Array.Empty<Serie>();
     private IReadOnlyList<Bolsa> _bolsas = Array.Empty<Bolsa>();
@@ -81,6 +82,24 @@ public sealed class MainViewModel : ObservableObject
     // ---------- Listas e seleções ----------
 
     public IReadOnlyList<string> Temas => TemaService.Opcoes;
+
+    public IReadOnlyList<Modalidade> Modalidades { get; } = new[] { Modalidade.Internato, Modalidade.Escola };
+
+    public Modalidade ModalidadeSelecionada
+    {
+        get => _modalidade;
+        set
+        {
+            if (!Set(ref _modalidade, value)) return;
+            Notificar(nameof(MostrarAcomodacao));
+            Notificar(nameof(RotuloTabela));
+            if (!_atualizando) RecarregarPrecos();
+        }
+    }
+
+    public bool MostrarAcomodacao => _modalidade == Modalidade.Internato;
+
+    public string RotuloTabela => _modalidade == Modalidade.Escola ? "Mensalidade com bolsa" : "Acomd. + Educacional";
 
     public IReadOnlyList<Serie> Series { get => _series; private set => Set(ref _series, value); }
 
@@ -172,7 +191,7 @@ public sealed class MainViewModel : ObservableObject
 
     // ---------- Operações ----------
 
-    /// <summary>Lê séries (só as do Internato), acomodações e bolsas do repositório (cache em memória). Chamado ao abrir e após editar preços.</summary>
+    /// <summary>Lê as séries do modo atual, acomodações e bolsas. Chamado ao abrir, ao trocar o modo e após editar preços.</summary>
     public void RecarregarPrecos()
     {
         _anoLetivo = int.TryParse(_parametros.Obter(Parametros.AnoLetivoAtivo), NumberStyles.None, CultureInfo.InvariantCulture, out int ano)
@@ -186,8 +205,7 @@ public sealed class MainViewModel : ObservableObject
         _atualizando = true;
         try
         {
-            // RN-08: só as séries com Educ. Internato (5º a 3º E.M); 1º–4º e Externato ficam fora da calculadora.
-            Series = _precos.ObterSeries(_anoLetivo).Where(s => s.UsadaNaCalculadora).ToList();
+            Series = _precos.ObterSeries(_anoLetivo).Where(s => s.PertenceA(_modalidade)).ToList();
             Bolsas = _precos.ObterBolsas();
             Acomodacoes = _precos.ObterAcomodacoes(_anoLetivo);
 
@@ -242,19 +260,25 @@ public sealed class MainViewModel : ObservableObject
             ErroValorAcordo = "Valor inválido. Use vírgula decimal, por exemplo 2179,02 ou 2.179,02.";
         }
 
-        bool selecaoCompleta = _serieSelecionada is not null && _bolsaSelecionada is not null
-            && _acomodacaoSelecionada is not null;
+        if (Series.Count == 0)
+            MensagemStatus = "Nenhuma série cadastrada neste modo. Inclua uma em Editar preços.";
+
+        bool acomodacaoOk = _modalidade == Modalidade.Escola || _acomodacaoSelecionada is not null;
+        bool selecaoCompleta = _serieSelecionada is not null && _bolsaSelecionada is not null && acomodacaoOk;
         if (!selecaoCompleta || !acordoOk)
         {
             RelayCommand.Reavaliar();
             return;
         }
 
-        var entrada = new EntradaSimulacao(
-            _serieSelecionada!.EducInternato ?? 0m,
-            _acomodacaoSelecionada!.Valor,
-            _bolsaSelecionada!.Percentual,
-            acordo);
+        decimal educacional = _modalidade switch
+        {
+            Modalidade.Internato => _serieSelecionada!.EducInternato ?? 0m,
+            Modalidade.Escola => _serieSelecionada!.EducExternato ?? 0m,
+            _ => throw new InvalidOperationException(RotulosModalidade.NaoTratada(_modalidade)),
+        };
+        decimal acomodacao = _modalidade == Modalidade.Internato ? _acomodacaoSelecionada!.Valor : 0m;
+        var entrada = new EntradaSimulacao(_modalidade, educacional, acomodacao, _bolsaSelecionada!.Percentual, acordo);
 
         ResultadoSimulacao resultado;
         try
@@ -278,7 +302,8 @@ public sealed class MainViewModel : ObservableObject
         {
             StatusDesconto.Valido => (EstadoBanner.Sucesso, "✔"),
             StatusDesconto.Zero => (EstadoBanner.Neutro, "ℹ"),
-            _ => (EstadoBanner.Erro, "✖"),
+            StatusDesconto.Positivo => (EstadoBanner.Erro, "✖"),
+            _ => throw new InvalidOperationException($"Status não tratado: {resultado.Status}."),
         };
         DefinirBanner(estado, icone, Mensagens.Para(resultado.Status));
         RelayCommand.Reavaliar();
@@ -313,7 +338,9 @@ public sealed class MainViewModel : ObservableObject
     private void SalvarNoHistorico()
     {
         if (_ultimaEntrada is null || _ultimoResultado is null
-            || _serieSelecionada is null || _bolsaSelecionada is null || _acomodacaoSelecionada is null)
+            || _serieSelecionada is null || _bolsaSelecionada is null)
+            return;
+        if (_modalidade == Modalidade.Internato && _acomodacaoSelecionada is null)
             return;
 
         var agora = DateTime.Now;
@@ -321,11 +348,12 @@ public sealed class MainViewModel : ObservableObject
             Id: 0,
             DataHora: agora,
             AnoLetivo: _anoLetivo,
+            Modalidade: _modalidade,
             Serie: _serieSelecionada.Nome,
             Bolsa: _bolsaSelecionada.Percentual,
-            Acomodacao: _acomodacaoSelecionada!.Nome,
-            ValorEducacional: _ultimaEntrada.EducInternato,
-            ValorAcomodacao: _ultimaEntrada.ValorAcomodacao,
+            Acomodacao: _modalidade == Modalidade.Escola ? Simulacao.AcomodacaoAusente : _acomodacaoSelecionada!.Nome,
+            ValorEducacional: _ultimaEntrada.Educacional,
+            ValorAcomodacao: _modalidade == Modalidade.Escola ? 0m : _ultimaEntrada.ValorAcomodacao,
             ValorTabela: _ultimoResultado.ValorTabela,
             ValorAcordo: _ultimaEntrada.ValorAcordo,
             DescontoFracao: _ultimoResultado.DescontoFracao,
@@ -345,7 +373,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void EditarPrecos()
     {
-        if (_navegacao.AbrirEdicaoPrecos())
+        if (_navegacao.AbrirEdicaoPrecos(_modalidade))
             RecarregarPrecos();
     }
 }

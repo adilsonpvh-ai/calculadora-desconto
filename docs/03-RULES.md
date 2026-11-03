@@ -14,6 +14,7 @@
 | RN-04 | `Desconto% = −(ValorTabela − ValorAcordo) / Acomodação`; o denominador é o preço da acomodação escolhida, **não** o total (G11). **Q-07 resolvida: confirmado, seguir a planilha** | Planilha (confirmada pelo usuário) |
 | RN-05 | Desconto% negativo = desconto; positivo = acréscimo sobre a tabela. **Q-08 resolvida: sem limite** mínimo ou máximo; o percentual pode passar de −100% | Planilha + Decisão do usuário |
 | RN-12 | Cálculo sem arredondamentos intermediários; exibição com 2 casas (`AwayFromZero`); moeda a 2 casas | Decisão proposta |
+| RN-16 | **Escola (03/11/2026):** `ValorTabela = Mensalidade × (1 − Bolsa)` e `Desconto% = −(ValorTabela − ValorAcordo) / Mensalidade`. A bolsa incide só na mensalidade. O denominador é a mensalidade cheia (maior que zero), não a tabela. Acomodação não entra. Vale o mesmo critério de RN-06/RN-07 | Decisão do usuário |
 
 ## 1.2 Validação
 
@@ -27,16 +28,16 @@
 
 | ID | Regra | Origem |
 |---|---|---|
-| RN-08 | Séries da calculadora: 5º, 6º, 7º, 8º, 9º, 1º E.M, 2º E.M, 3º E.M; sem opção vazia. **Q-02 resolvida: seguir a planilha** — Externato e séries 1º–4º ficam fora da calculadora | Planilha (lista) + Decisão proposta (sem vazio) + Q-02 |
+| RN-08 | Sem opção vazia de série. **Internato** usa as séries com Educ. e Pens. (seed: 5º a 3º E.M.). **Escola** usa as séries com mensalidade (seed: 1º a 3º E.M., coluna Externato). A lista não é fixa: os dois modos incluem, renomeiam e excluem séries (D-22). Q-02 (só Internato) foi substituída por D-22 | Planilha (seed) + Decisão do usuário |
 | RN-09 | Bolsa permitida: 0%, 50%, 100% | Planilha |
 | RN-10 | Acomodações: Básico 1726, VIP 1 1984, VIP 2 2242. O nome "VIP 2" da aba é historicamente confuso; o sistema chama a tela de "Calculadora" | Planilha |
 | RN-13 | Preços pertencem a um ano letivo; histórico antigo não muda quando preços mudam. **Q-03 resolvida:** o seed inicial é o ano corrente do PC, sem pergunta; um ano novo copia série e acomodação e não copia simulações | Decisão do usuário |
 | RN-14 | O cálculo solto N29:S31 **não** faz parte do sistema (Q-06 resolvida); é equivalente a RN-04 com bolsa 0 | Planilha + Decisão do usuário |
-| RN-15 | A simulação salva guarda cópia (snapshot) de Série, Bolsa, Acomodação, Educ., Acomodação, Tabela, Acordo, Desconto e Status | Decisão proposta |
+| RN-15 | A simulação salva guarda cópia (snapshot) de Modalidade, Série, Bolsa, Acomodação, Educ., Acomodação, Tabela, Acordo, Desconto e Status. Na Escola a acomodação gravada é "—" e o valor é 0 | Decisão proposta + D-22 |
 
 ## 1.4 Tabela de referência (planilha, aba Dados)
 
-A coluna "Externato" e as séries 1º–4º estão aqui só como **referência da aba Dados** (Q-02: fora do escopo da calculadora).
+A coluna "Externato" é a **mensalidade da Escola** (RN-16). 1º–4º entram só na Escola. 5º–3º E.M. existem nos dois modos.
 
 | Série | Educ. internato | Pens. | Total internato | Externato |
 |---|---|---|---|---|
@@ -47,12 +48,12 @@ A coluna "Externato" e as séries 1º–4º estão aqui só como **referência d
 
 ## 1.5 Regras de edição de preços (Decisão proposta)
 
-1. Valores ≥ 0; acomodação > 0 (é denominador).
-2. Backup do banco antes de salvar alterações.
+1. Internato: Educ. e Pens. ≥ 0; acomodação > 0 (é denominador). Escola: mensalidade > 0 (é denominador).
+2. Backup do banco antes de salvar, incluir ou excluir.
 3. Alterar preço não altera simulações já salvas.
-4. Séries 1º–4º permanecem sem internato (`NULL`) e **fora da calculadora** (Q-02). A coluna Externato é dado de referência da aba Dados: fica no banco, mas não é usada nem editável na tela de preços.
+4. A mesma série (mesmo nome no ano) pode ter preço de Internato, de Escola, ou dos dois. Incluir um nome que já existe no outro modo só preenche esse modo. Renomear muda o nome nos dois. Excluir tira só o modo atual; a ficha some quando os dois ficam vazios. Série nova entra no fim da ordem. Nome vazio ou repetido no ano é recusado.
 5. Não há senha (Q-10). Quem usa o computador pode abrir Editar preços.
-6. Pens. internato e a acomodação Básico ficam em colunas/tabelas separadas (Q-09), mesmo quando o valor da planilha é o mesmo (1726).
+6. Pens. internato e a acomodação Básico ficam em colunas/tabelas separadas (Q-09), mesmo quando o valor da planilha é o mesmo (1726). Acomodações continuam só no Internato, só com edição de valor.
 
 # Parte 2 — Regras de código
 
@@ -82,7 +83,7 @@ A coluna "Externato" e as séries 1º–4º estão aqui só como **referência d
 
 ## 2.3 Revisão de código
 
-- [ ] A fórmula usa a acomodação como denominador?
+- [ ] No Internato o denominador é a acomodação? Na Escola, a mensalidade?
 - [ ] A bolsa é aplicada só ao Educ.?
 - [ ] Há `double` perto de dinheiro?
 - [ ] Teste de paridade cobre a mudança?

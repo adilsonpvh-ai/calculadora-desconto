@@ -1,3 +1,4 @@
+using CalculadoraDesconto.Core.Calculo;
 using CalculadoraDesconto.Core.Modelos;
 
 namespace CalculadoraDesconto.Core.Contratos;
@@ -16,10 +17,29 @@ public interface IPrecosRepository
     void CriarAnoCopiando(int anoOrigem, int anoNovo);
 
     /// <summary>
-    /// Grava as alterações de preços em uma transação, depois de validar com <see cref="ValidadorPrecos"/>
+    /// Grava nome e preços em uma transação, depois de validar com <see cref="ValidadorPrecos"/>
     /// e fazer backup do banco (RULES §1.5). Lança <see cref="ArgumentException"/> se algum valor for inválido.
+    /// Renomear uma série muda o nome nos dois modos, porque a ficha é a mesma.
     /// </summary>
-    void SalvarAlteracoes(IReadOnlyCollection<AlteracaoSerie> series, IReadOnlyCollection<AlteracaoAcomodacao> acomodacoes);
+    void SalvarAlteracoes(
+        IReadOnlyCollection<AlteracaoSerie> series,
+        IReadOnlyCollection<AlteracaoAcomodacao> acomodacoes,
+        IReadOnlyCollection<AlteracaoSerieEscola>? seriesEscola = null);
+
+    /// <summary>
+    /// Inclui a série no Internato. Se o nome já existe só na Escola, preenche Educ. e Pens. da mesma ficha.
+    /// </summary>
+    long IncluirInternato(int anoLetivo, string nome, decimal educInternato, decimal pensInternato);
+
+    /// <summary>
+    /// Inclui a série na Escola. Se o nome já existe só no Internato, preenche a mensalidade da mesma ficha.
+    /// </summary>
+    long IncluirEscola(int anoLetivo, string nome, decimal mensalidade);
+
+    /// <summary>
+    /// Tira a série do modo pedido. A ficha some só quando Internato e Escola ficam sem preço.
+    /// </summary>
+    void ExcluirSerie(long id, Modalidade modalidade);
 }
 
 public interface IParametroRepository

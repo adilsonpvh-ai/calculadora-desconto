@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 — 2026-11-03
+
+- Calculadora de Escola: tabela = mensalidade × (1 − bolsa); desconto sobre a mensalidade. Sem acomodação.
+- Internato permanece com a fórmula da planilha.
+- Editar preços inclui, renomeia e exclui séries nos dois modos. Renomear vale para os dois; excluir tira só o modo atual.
+- Histórico e CSV mostram a modalidade. Simulações antigas ficam como Internato.
+
 ## 1.0.0 — 2026-10-27
 
 Primeira versão usada no Windows.

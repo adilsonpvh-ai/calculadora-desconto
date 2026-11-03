@@ -7,6 +7,7 @@
     <RootNamespace>CalculadoraDesconto.App</RootNamespace>
     <ApplicationTitle>Calculadora de Desconto</ApplicationTitle>
     <AssemblyTitle>Calculadora de Desconto</AssemblyTitle>
+    <Version>1.1.0</Version>
     <Product>Calculadora de Desconto</Product>
     <Description>Calculadora de desconto escolar, offline, para Windows.</Description>
     <Copyright>Copyright © 2026</Copyright>

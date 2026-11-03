@@ -17,12 +17,12 @@ O instalador não apaga o banco em `%LOCALAPPDATA%\CalculadoraDesconto\dados.db`
 
 ## Regras (resumo — detalhes em `docs/03-RULES.md`)
 
-Segue **exatamente a planilha** (aba "Calculadora VIP 2"), só Internato, séries 5º, 6º, 7º, 8º, 9º, 1º E.M, 2º E.M e 3º E.M:
+Dois modos, escolhidos na tela:
 
-- `Tabela = Acomodação + Educ × (1 − Bolsa)` (a bolsa incide só no Educacional).
-- `Desconto% = −(Tabela − Acordo) / Acomodação`.
-- **Válido se `Desconto% <= 0`**: 0% mostra "Sem desconto aplicado" (única exceção à planilha, decidida pelo usuário); só desconto positivo é erro.
-- Externato e séries 1º–4º estão **fora do escopo** (Q-02). Os valores da aba Dados ficam no banco apenas como referência.
+- **Internato** (aba "Calculadora VIP 2"): `Tabela = Acomodação + Educ × (1 − Bolsa)` e `Desconto% = −(Tabela − Acordo) / Acomodação`. A bolsa incide só no Educacional. O seed traz 5º a 3º E.M.
+- **Escola** (mensalidade da coluna Externato): `Tabela = Mensalidade × (1 − Bolsa)` e `Desconto% = −(Tabela − Acordo) / Mensalidade`. O seed traz 1º a 3º E.M. Não há acomodação.
+- **Válido se `Desconto% <= 0`**: 0% mostra "Sem desconto aplicado"; só desconto positivo é erro.
+- Em Editar preços dá para incluir, renomear e excluir séries nos dois modos. O nome é único no ano: renomear vale para os dois. Excluir tira a série só do modo atual.
 
 ## Estrutura
 

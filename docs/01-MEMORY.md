@@ -1,6 +1,6 @@
 # MEMORY — Memória do projeto
 
-> Leia este arquivo primeiro se você é um agente de IA ou um novo dev. Ele resume contexto, decisões, glossário e armadilhas. Mantenha-o atualizado a cada decisão. Última atualização: 27/10/2026.
+> Leia este arquivo primeiro se você é um agente de IA ou um novo dev. Ele resume contexto, decisões, glossário e armadilhas. Mantenha-o atualizado a cada decisão. Última atualização: 03/11/2026.
 
 ## 1. Contexto em 30 segundos
 
@@ -12,25 +12,32 @@
 ## 2. Fórmulas (fonte da verdade: planilha)
 
 ```text
-ValorTabela = Acomodação + Educ × (1 − Bolsa)          # G9
+Internato:
+ValorTabela = Acomodação + Educ × (1 − Bolsa)             # G9
 Desconto%   = −(ValorTabela − ValorAcordo) / Acomodação   # G11 (Q-07 confirmada)
-Válido      = Desconto% <= 0   # Q-01 (única exceção à planilha): zero é válido ("Sem desconto aplicado"); > 0 é erro
+
+Escola (D-22):
+ValorTabela = Mensalidade × (1 − Bolsa)
+Desconto%   = −(ValorTabela − ValorAcordo) / Mensalidade
+
+Válido      = Desconto% <= 0   # Q-01: zero é válido ("Sem desconto aplicado"); > 0 é erro
 ```
 
-Exemplo-âncora: 5º, bolsa 0%, Básico, acordo 2.179,02 → tabela 2206 → −1,56%.
+Exemplo-âncora do Internato: 5º, bolsa 0%, Básico, acordo 2.179,02 → tabela 2206 → −1,56%.
+Exemplo da Escola: mensalidade 450, bolsa 0%, acordo 400 → tabela 450 → −11,11%.
 
 ## 3. Glossário
 
 | Termo | Significado na planilha |
 |---|---|
-| Série | 5º, 6º, 7º, 8º, 9º, 1º E.M, 2º E.M, 3º E.M na calculadora (a aba Dados também tem 1º–4º, só Externato: dado de referência, fora do escopo) |
-| Educacional (Educ.) | Mensalidade da parte de ensino, coluna "Educ." do Internato (480 ou 698) |
+| Série | Uma ficha por nome e ano letivo. Internato: seed 5º a 3º E.M. Escola: seed 1º a 3º E.M. A lista é editável nos dois modos (D-22) |
+| Educacional (Educ.) | Internato: coluna "Educ." (480 ou 698). Escola: a mensalidade é a coluna Externato |
 | Pensão (Pens.) / Acomodação | Hospedagem: Básico 1726, VIP 1 1984, VIP 2 2242 |
 | Bolsa | Percentual (0, 50%, 100%) aplicado **somente** sobre o Educacional |
 | Valor Acordo | Valor negociado digitado pelo atendente |
 | Acomd. + Educacional | Valor de tabela já com bolsa aplicada (G9) |
 | Desconto aplicado | Percentual negativo quando há desconto, medido sobre o preço da acomodação (G11) |
-| Internato / Externato | Modalidades da aba Dados; a calculadora só usa Internato (Q-02: Externato fora do escopo; possível evolução futura) |
+| Internato / Escola | Dois modos da calculadora. Internato usa acomodação no denominador. Escola usa a mensalidade (coluna Externato) e não tem acomodação (D-22; substitui o "fora do escopo" de Q-02) |
 | ano letivo | Não existe na planilha; campo proposto para versionar preços |
 
 ## 4. Armadilhas conhecidas
@@ -54,7 +61,7 @@ Ver log completo na §7. Stack C# .NET 8 + WPF; SQLite em `%LOCALAPPDATA%\Calcul
 
 **Resolvidas (27/10/2026):** Q-01 (0% é válido), Q-02 (Externato e 1º–4º fora do escopo), Q-03 (preços por ano letivo; seed = ano corrente do PC), Q-04 (não guardar nome do aluno), Q-05 (só CSV), Q-06 (N29:S31 não vira função), Q-07 (denominador = acomodação), Q-08 (sem limite de desconto), Q-09 (Pens. e Básico separados), Q-10 (editar preços sem senha). Detalhes na §7.
 
-**Em aberto:** nenhuma.
+**Em aberto:** nenhuma. Q-02 (Externato fora da calculadora) foi substituída por D-22 em 03/11/2026.
 
 ## 7. Log de decisões
 
@@ -81,6 +88,7 @@ Ver log completo na §7. Stack C# .NET 8 + WPF; SQLite em `%LOCALAPPDATA%\Calcul
 | 27/10/2026 | D-19 | **Q-08:** sem limite mínimo ou máximo de desconto. O percentual pode passar de −100% | Decisão do usuário |
 | 27/10/2026 | D-20 | **Q-09:** a coluna Pens. e a acomodação Básico permanecem separadas, mesmo com o mesmo valor 1726 na planilha | Decisão do usuário |
 | 27/10/2026 | D-21 | **Q-10:** quem usa o computador pode editar preços. Não há senha | Decisão do usuário |
+| 03/11/2026 | D-22 | **Escola entra na calculadora** e substitui o "fora do escopo" de Q-02/D-12. Fórmula: tabela = mensalidade × (1 − bolsa); desconto = −(tabela − acordo) / mensalidade. Bolsa continua 0/50/100. Nos dois modos dá para incluir, renomear e excluir séries. O nome é único no ano (renomear vale para os dois). Excluir tira só o modo atual. Internato segue editando Educ., Pens. e o valor das acomodações; Escola edita a mensalidade (> 0) | Decisão do usuário |
 
 ## 8. Como atualizar esta memória
 

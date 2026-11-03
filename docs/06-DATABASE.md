@@ -59,7 +59,7 @@ erDiagram
 | Dados!H (Educ. internato) | `serie.educ_internato_cent` |
 | Dados!I (Pens.) | `serie.pens_internato_cent` (informativo; o cálculo usa `acomodacao`) |
 | Dados!J (Educ+Pens) | view `vw_serie_internato.total_internato_cent` (não gravado) |
-| Dados!K (Externato) | `serie.educ_externato_cent` — **dado de referência da aba Dados, não usado na calculadora** (Q-02: Externato e 1º–4º fora do escopo; possível evolução futura). Não é editável na tela de preços |
+| Dados!K (Externato) | `serie.educ_externato_cent` — **mensalidade da Escola** (D-22, RN-16). Editável na tela de preços quando o modo é Escola. 1º–4º nascem só com este valor |
 | Dados!F19:F21 (Bolsa) | `bolsa.percentual_bp` |
 | Dados!F23:G25 (Acomodação) | `acomodacao.nome`, `acomodacao.valor_cent` |
 | Calculadora!G6:G10 | `simulacao.serie`, `bolsa_bp`, `acomodacao`, `valor_acordo_cent` |
@@ -142,7 +142,7 @@ VALUES (1, strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime'));
 
 ## 5. Seed inicial (valores exatos da planilha) — `Seed/seed_planilha.sql`
 
-O app executa o seed na 1ª execução (banco sem bolsas/séries/acomodações), passando `:ano_letivo`. **Q-03 resolvida:** o ano corrente do computador, sem perguntar ao usuário. Um ano posterior é criado copiando `serie` e `acomodacao`; simulações não são copiadas. Séries 1º–4º não têm internato (`NULL`). Valores em centavos. **Decisão (27/10/2026, "só segue a planilha"):** a coluna `educ_externato_cent` e as séries 1º–4º continuam no seed apenas como **dados de referência da aba Dados**; nenhum cálculo ou tela da calculadora os usa, e a tela "Editar preços" mostra só as séries com internato (5º–3º E.M) e as acomodações.
+O app executa o seed na 1ª execução (banco sem bolsas/séries/acomodações), passando `:ano_letivo`. **Q-03 resolvida:** o ano corrente do computador, sem perguntar ao usuário. Um ano posterior é criado copiando `serie` e `acomodacao`; simulações não são copiadas. Séries 1º–4º não têm internato (`NULL`) e entram só na Escola. Valores em centavos. **D-22 (03/11/2026):** `educ_externato_cent` é a mensalidade da Escola e é editável. A tela "Editar preços" lista, no Internato, as séries com Educ. e Pens. e as acomodações; na Escola, as séries com mensalidade. Os dois modos incluem, renomeiam e excluem séries.
 
 ```sql
 INSERT INTO bolsa (rotulo, percentual_bp) VALUES
@@ -178,9 +178,13 @@ Conferência: total internato 220600 (5º–9º) e 242400 (E.M), ou seja, R$ 2.2
 ## 6. Consultas principais
 
 ```sql
--- Séries da calculadora (apenas com internato: 5º a 3º E.M)
+-- Séries do Internato
 SELECT nome, educ_internato_cent FROM serie
 WHERE ano_letivo = :ano AND educ_internato_cent IS NOT NULL ORDER BY ordem;
+
+-- Séries da Escola (mensalidade)
+SELECT nome, educ_externato_cent FROM serie
+WHERE ano_letivo = :ano AND educ_externato_cent IS NOT NULL ORDER BY ordem;
 
 SELECT * FROM simulacao ORDER BY data_hora DESC LIMIT :limite OFFSET :deslocamento;
 ```
@@ -189,7 +193,7 @@ SELECT * FROM simulacao ORDER BY data_hora DESC LIMIT :limite OFFSET :deslocamen
 
 | Tema | Regra |
 |---|---|
-| Versão | `schema_versao` guarda a última versão; scripts `001_inicial.sql`, `002_...` aplicados em ordem dentro de transação |
+| Versão | `schema_versao` guarda a última versão; scripts `001_inicial.sql`, `002_modalidade.sql` aplicados em ordem dentro de transação. A versão 2 recria `simulacao` com `modalidade` (`Internato` ou `Escola`; linhas antigas ficam `Internato`) e passa a aceitar `valor_acomodacao_cent >= 0` (Escola grava 0 e acomodação "—") |
 | Chaves estrangeiras | `PRAGMA foreign_keys = ON` em toda conexão |
 | Validação | `CHECK` no banco repete as regras (valores ≥ 0, bolsa 0–10000, acordo > 0) |
 | Backup | Cópia do `.db` (API de backup do SQLite) ao abrir o app e antes de salvar preços; manter os 10 últimos (implementado). Restauração: `BancoLocal.RestaurarUltimoBackup()` (preserva o arquivo ruim como `.corrompido-*`) |

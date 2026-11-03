@@ -1,4 +1,5 @@
 using System.Windows;
+using CalculadoraDesconto.Core.Calculo;
 using Microsoft.Win32;
 
 namespace CalculadoraDesconto.App.Infra;
@@ -19,8 +20,8 @@ public interface INavegacao
 {
     void AbrirHistorico();
 
-    /// <summary>Abre "Editar preços". Retorna true se o usuário salvou alterações.</summary>
-    bool AbrirEdicaoPrecos();
+    /// <summary>Abre "Editar preços" no modo pedido. Retorna true se o usuário salvou alterações ou trocou o ano.</summary>
+    bool AbrirEdicaoPrecos(Modalidade modalidade);
 }
 
 public sealed class DialogoService : IDialogoService

@@ -1,7 +1,7 @@
 namespace CalculadoraDesconto.Core.Calculo;
 
-/// <param name="ValorTabela">Acomodação + Educ × (1 − Bolsa) (planilha G9).</param>
-/// <param name="DescontoFracao">−(ValorTabela − ValorAcordo) / Acomodação, como fração (−0,0156 = −1,56%) (planilha G11).</param>
+/// <param name="ValorTabela">Internato: Acomodação + Educ × (1 − Bolsa). Escola: Mensalidade × (1 − Bolsa).</param>
+/// <param name="DescontoFracao">−(ValorTabela − ValorAcordo) / denominador, como fração (−0,0156 = −1,56%). Internato: acomodação. Escola: mensalidade.</param>
 /// <param name="Status">Validação do desconto.</param>
 public sealed record ResultadoSimulacao(
     decimal ValorTabela,

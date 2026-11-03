@@ -90,26 +90,29 @@ public class FormatacaoTests
     [Fact]
     public void ExportadorCsv_gera_cabecalho_ponto_e_virgula_e_virgula_decimal()
     {
-        var s = new Simulacao(1, new DateTime(2026, 10, 27, 9, 30, 0), 2026, "5º", 0m,
+        var s = new Simulacao(1, new DateTime(2026, 10, 27, 9, 30, 0), 2026, Modalidade.Internato, "5º", 0m,
             "Básico", 480m, 1726m, 2206m, 2179.02m, -0.0156315m, StatusDesconto.Valido);
-        var zero = new Simulacao(2, new DateTime(2026, 10, 27, 9, 31, 0), 2026, "1º E.M", 0.5m,
-            "VIP 2", 698m, 2242m, 2591m, 2591m, 0m, StatusDesconto.Zero);
+        var zero = new Simulacao(2, new DateTime(2026, 10, 27, 9, 31, 0), 2026, Modalidade.Escola, "1º E.M", 0.5m,
+            Simulacao.AcomodacaoAusente, 698m, 0m, 349m, 349m, 0m, StatusDesconto.Zero);
 
         string csv = ExportadorCsv.Gerar(new[] { s, zero });
         string[] linhas = csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
 
-        Assert.Equal("Data/hora;Série;Bolsa;Acomodação;Educacional;Valor de tabela;Valor acordo;Desconto;Status", linhas[0]);
-        Assert.Equal("27/10/2026 09:30;5º;0%;Básico;480,00;2.206,00;2.179,02;-1,56%;Válido", linhas[1]);
-        Assert.Equal("27/10/2026 09:31;1º E.M;50%;VIP 2;698,00;2.591,00;2.591,00;0,00%;Sem desconto (válido)", linhas[2]);
+        Assert.Equal("Data/hora;Modalidade;Série;Bolsa;Acomodação;Educacional;Valor de tabela;Valor acordo;Desconto;Status", linhas[0]);
+        Assert.Equal("27/10/2026 09:30;Internato;5º;0%;Básico;480,00;2.206,00;2.179,02;-1,56%;Válido", linhas[1]);
+        Assert.Equal($"27/10/2026 09:31;Escola;1º E.M;50%;{Simulacao.AcomodacaoAusente};698,00;349,00;349,00;0,00%;Sem desconto (válido)", linhas[2]);
     }
 
     [Fact]
     public void ValidadorPrecos_aplica_regras_de_edicao()
     {
-        Assert.Null(ValidadorPrecos.Validar(new AlteracaoSerie(1, 480m, 1726m), "5º"));
-        Assert.Null(ValidadorPrecos.Validar(new AlteracaoSerie(1, 0m, 1726m), "5º")); // Educ pode ser 0
-        Assert.NotNull(ValidadorPrecos.Validar(new AlteracaoSerie(1, -1m, 1726m), "5º"));
-        Assert.NotNull(ValidadorPrecos.Validar(new AlteracaoSerie(1, 480m, -1m), "5º"));
+        Assert.Null(ValidadorPrecos.Validar(new AlteracaoSerie(1, "5º", 480m, 1726m), "5º"));
+        Assert.Null(ValidadorPrecos.Validar(new AlteracaoSerie(1, "5º", 0m, 1726m), "5º")); // Educ pode ser 0
+        Assert.NotNull(ValidadorPrecos.Validar(new AlteracaoSerie(1, "5º", -1m, 1726m), "5º"));
+        Assert.NotNull(ValidadorPrecos.Validar(new AlteracaoSerie(1, "5º", 480m, -1m), "5º"));
+        Assert.NotNull(ValidadorPrecos.Validar(new AlteracaoSerie(1, "  ", 480m, 1726m), "5º"));
+        Assert.Null(ValidadorPrecos.Validar(new AlteracaoSerieEscola(1, "1º", 450m), "1º"));
+        Assert.NotNull(ValidadorPrecos.Validar(new AlteracaoSerieEscola(1, "1º", 0m), "1º"));
         Assert.Null(ValidadorPrecos.Validar(new AlteracaoAcomodacao(1, 0.01m), "Básico"));
         Assert.NotNull(ValidadorPrecos.Validar(new AlteracaoAcomodacao(1, 0m), "Básico"));
     }

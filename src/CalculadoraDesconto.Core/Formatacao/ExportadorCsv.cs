@@ -9,7 +9,7 @@ public static class ExportadorCsv
 {
     public static readonly string[] Cabecalho =
     {
-        "Data/hora", "Série", "Bolsa", "Acomodação", "Educacional", "Valor de tabela", "Valor acordo", "Desconto", "Status",
+        "Data/hora", "Modalidade", "Série", "Bolsa", "Acomodação", "Educacional", "Valor de tabela", "Valor acordo", "Desconto", "Status",
     };
 
     public static string Gerar(IEnumerable<Simulacao> simulacoes)
@@ -21,6 +21,7 @@ public static class ExportadorCsv
             string[] campos =
             {
                 FormatadorPtBr.DataHora(s.DataHora),
+                RotulosModalidade.De(s.Modalidade),
                 s.Serie,
                 FormatadorPtBr.PercentualInteiro(s.Bolsa),
                 s.Acomodacao,

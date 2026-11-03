@@ -61,34 +61,48 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Label Grid.Row="0" Grid.Column="0" Content="Série" Target="{Binding ElementName=CampoSerie}"/>
-                <ComboBox x:Name="CampoSerie" Grid.Row="0" Grid.Column="1" Margin="0,0,0,12"
+                <Label Grid.Row="0" Grid.Column="0" Content="Modo" Target="{Binding ElementName=CampoModo}"/>
+                <ComboBox x:Name="CampoModo" Grid.Row="0" Grid.Column="1" Margin="0,0,0,12"
+                          ItemsSource="{Binding Modalidades}" SelectedItem="{Binding ModalidadeSelecionada}"
+                          KeyboardNavigation.TabIndex="0" AutomationProperties.Name="Modo">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={x:Static conv:RotuloModalidadeConverter.Instancia}}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <Label Grid.Row="1" Grid.Column="0" Content="Série" Target="{Binding ElementName=CampoSerie}"/>
+                <ComboBox x:Name="CampoSerie" Grid.Row="1" Grid.Column="1" Margin="0,0,0,12"
                           ItemsSource="{Binding Series}" SelectedItem="{Binding SerieSelecionada}"
                           DisplayMemberPath="Nome"
-                          KeyboardNavigation.TabIndex="0" AutomationProperties.Name="Série"/>
+                          KeyboardNavigation.TabIndex="1" AutomationProperties.Name="Série"/>
 
-                <Label Grid.Row="1" Grid.Column="0" Content="Bolsa" Target="{Binding ElementName=CampoBolsa}"/>
-                <ComboBox x:Name="CampoBolsa" Grid.Row="1" Grid.Column="1" Margin="0,0,0,12"
+                <Label Grid.Row="2" Grid.Column="0" Content="Bolsa" Target="{Binding ElementName=CampoBolsa}"/>
+                <ComboBox x:Name="CampoBolsa" Grid.Row="2" Grid.Column="1" Margin="0,0,0,12"
                           ItemsSource="{Binding Bolsas}" SelectedItem="{Binding BolsaSelecionada}"
                           DisplayMemberPath="Rotulo"
-                          KeyboardNavigation.TabIndex="1" AutomationProperties.Name="Bolsa"/>
+                          KeyboardNavigation.TabIndex="2" AutomationProperties.Name="Bolsa"/>
 
-                <Label Grid.Row="2" Grid.Column="0" Content="Acomodação" Target="{Binding ElementName=CampoAcomodacao}"/>
-                <Grid Grid.Row="2" Grid.Column="1" Margin="0,0,0,12">
+                <Label Grid.Row="3" Grid.Column="0" Content="Acomodação" Target="{Binding ElementName=CampoAcomodacao}"
+                       Visibility="{Binding MostrarAcomodacao, Converter={StaticResource BoolParaVisibilidade}}"/>
+                <Grid Grid.Row="3" Grid.Column="1" Margin="0,0,0,12"
+                      Visibility="{Binding MostrarAcomodacao, Converter={StaticResource BoolParaVisibilidade}}">
                     <ComboBox x:Name="CampoAcomodacao"
                               ItemsSource="{Binding Acomodacoes}" SelectedItem="{Binding AcomodacaoSelecionada}"
                               DisplayMemberPath="Nome"
-                              KeyboardNavigation.TabIndex="2" AutomationProperties.Name="Acomodação"/>
+                              KeyboardNavigation.TabIndex="3" AutomationProperties.Name="Acomodação"/>
                 </Grid>
 
-                <Label Grid.Row="3" Grid.Column="0" Content="Valor Acordo" Target="{Binding ElementName=CampoValorAcordo}"/>
-                <Grid Grid.Row="3" Grid.Column="1">
+                <Label Grid.Row="4" Grid.Column="0" Content="Valor Acordo" Target="{Binding ElementName=CampoValorAcordo}"/>
+                <Grid Grid.Row="4" Grid.Column="1">
                     <TextBox x:Name="CampoValorAcordo"
                              Text="{Binding ValorAcordoTexto, UpdateSourceTrigger=PropertyChanged}"
                              HorizontalContentAlignment="Right" Padding="40,4,10,4" InputScope="Number"
-                             KeyboardNavigation.TabIndex="3" AutomationProperties.Name="Valor Acordo"
+                             KeyboardNavigation.TabIndex="4" AutomationProperties.Name="Valor Acordo"
                              AutomationProperties.HelpText="Digite o valor negociado, por exemplo 2.179,02"
                              LostFocus="CampoValorAcordo_LostFocus">
                         <TextBox.Style>
@@ -106,7 +120,7 @@
                                IsHitTestVisible="False" Foreground="{DynamicResource BrushTextoSuave}"/>
                 </Grid>
 
-                <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,4,0,0"
+                <StackPanel Grid.Row="5" Grid.Column="1" Margin="0,4,0,0"
                             Visibility="{Binding TemErroValorAcordo, Converter={StaticResource BoolParaVisibilidade}}">
                     <TextBlock Style="{StaticResource TextoErro}" AutomationProperties.LiveSetting="Polite">
                         <Run Text="✖ " FontFamily="{StaticResource FonteIcone}"/><Run Text="{Binding ErroValorAcordo, Mode=OneWay}"/>
@@ -123,7 +137,7 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                            <TextBlock Text="Acomd. + Educacional" Style="{StaticResource TextoRotuloResultado}"/>
+                            <TextBlock Text="{Binding RotuloTabela}" Style="{StaticResource TextoRotuloResultado}"/>
                             <TextBlock Text="{Binding ValorTabelaTexto}" Style="{StaticResource TextoResultado}"
                                        AutomationProperties.Name="Valor de tabela"/>
                         </StackPanel>

@@ -20,13 +20,21 @@ public sealed class LinhaHistorico
         TabelaTexto = FormatadorPtBr.Moeda(s.ValorTabela);
         AcordoTexto = FormatadorPtBr.Moeda(s.ValorAcordo);
         DescontoTexto = FormatadorPtBr.Percentual(s.DescontoFracao);
-        string icone = s.Status switch { StatusDesconto.Valido => "✔", StatusDesconto.Zero => "ℹ", _ => "✖" };
+        string icone = s.Status switch
+        {
+            StatusDesconto.Valido => "✔",
+            StatusDesconto.Zero => "ℹ",
+            StatusDesconto.Positivo => "✖",
+            _ => throw new InvalidOperationException($"Status não tratado: {s.Status}."),
+        };
         StatusTexto = $"{icone} {ExportadorCsv.RotuloStatus(s.Status)}";
+        ModalidadeTexto = RotulosModalidade.De(s.Modalidade);
     }
 
     public Simulacao Simulacao { get; }
     public long Id => Simulacao.Id;
     public string DataHoraTexto { get; }
+    public string ModalidadeTexto { get; }
     public string Serie => Simulacao.Serie;
     public string BolsaTexto { get; }
     public string Acomodacao => Simulacao.Acomodacao;

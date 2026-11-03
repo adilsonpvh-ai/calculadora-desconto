@@ -1,14 +1,14 @@
 <Window x:Class="CalculadoraDesconto.App.Views.EdicaoPrecosWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:CalculadoraDesconto.App.Conversores"
         Title="Editar preços"
-        Width="860" Height="700" MinWidth="720" MinHeight="480"
+        Width="980" Height="720" MinWidth="760" MinHeight="520"
         WindowStartupLocation="CenterOwner"
         Style="{StaticResource EstiloJanela}"
         UseLayoutRounding="True"
         AutomationProperties.Name="Editar preços">
     <Window.Resources>
-        <!-- Caixa de preço: borda vermelha quando inválida (o motivo aparece em texto na linha). -->
         <Style x:Key="CaixaPreco" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
             <Setter Property="HorizontalContentAlignment" Value="Right"/>
             <Setter Property="Margin" Value="0,0,12,0"/>
@@ -18,6 +18,9 @@
                     <Setter Property="BorderThickness" Value="2"/>
                 </DataTrigger>
             </Style.Triggers>
+        </Style>
+        <Style x:Key="CaixaNome" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Margin" Value="0,0,12,0"/>
         </Style>
     </Window.Resources>
 
@@ -32,6 +35,16 @@
             <TextBlock Text="Editar preços" Style="{StaticResource TextoTitulo}"/>
             <TextBlock Text="{Binding TituloAno}" Style="{StaticResource TextoNota}" Margin="0,4,0,0"/>
             <DockPanel Margin="0,12,0,0" LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" Text="Modo" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox DockPanel.Dock="Left" Width="140" Margin="0,0,16,0"
+                          ItemsSource="{Binding Modalidades}" SelectedItem="{Binding ModalidadeSelecionada}"
+                          AutomationProperties.Name="Modo de edição">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={x:Static conv:RotuloModalidadeConverter.Instancia}}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
                 <TextBlock DockPanel.Dock="Left" Text="Ano letivo" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <ComboBox DockPanel.Dock="Left" Width="120" ItemsSource="{Binding Anos}"
                           SelectedItem="{Binding AnoSelecionado, Mode=TwoWay}"
@@ -41,62 +54,132 @@
                 <TextBox DockPanel.Dock="Right" Width="88" Text="{Binding NovoAnoTexto, UpdateSourceTrigger=PropertyChanged}"
                          AutomationProperties.Name="Ano do novo ano letivo"/>
             </DockPanel>
-            <TextBlock Style="{StaticResource TextoNota}" Margin="0,4,0,0"
-                       Text="Valores em reais, formato 1.726,00. O programa faz backup do banco antes de salvar. Simulações já salvas no histórico não mudam. Só as séries do Internato (5º a 3º E.M) e as acomodações são usadas pela calculadora; os demais dados da aba Dados (Externato, 1º–4º) ficam guardados como referência e não são editáveis aqui."/>
+            <TextBlock Style="{StaticResource TextoNota}" Margin="0,4,0,0" TextWrapping="Wrap"
+                       Text="Valores em reais, formato 1.726,00. O programa faz backup do banco antes de gravar. Simulações já salvas não mudam. Internato edita Educ., Pens. e o valor das acomodações. Escola edita a mensalidade. Incluir um nome que já existe no outro modo completa a mesma série. Renomear vale para os dois modos. Excluir tira a série só deste modo."/>
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock Text="Acomodações" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,8"/>
-                <ItemsControl ItemsSource="{Binding Acomodacoes}" Margin="0,0,0,24" KeyboardNavigation.TabNavigation="Continue">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="140"/>
-                                    <ColumnDefinition Width="140"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{Binding Nome}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource CaixaPreco}" DataContext="{Binding Valor}"
-                                         Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="{Binding DataContext.NomeCampo, RelativeSource={RelativeSource AncestorType=Grid}}"/>
-                                <TextBlock Grid.Column="2" Style="{StaticResource TextoErro}" VerticalAlignment="Center"
-                                           DataContext="{Binding Valor}" Text="{Binding Erro}"/>
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <StackPanel Visibility="{Binding EhInternato, Converter={StaticResource BoolParaVisibilidade}}">
+                    <TextBlock Text="Acomodações" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Acomodacoes}" Margin="0,0,0,24" KeyboardNavigation.TabNavigation="Continue">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160"/>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Nome}" VerticalAlignment="Center"/>
+                                    <TextBox Grid.Column="1" Style="{StaticResource CaixaPreco}" DataContext="{Binding Valor}"
+                                             Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="{Binding DataContext.NomeCampo, RelativeSource={RelativeSource AncestorType=Grid}}"/>
+                                    <TextBlock Grid.Column="2" Style="{StaticResource TextoErro}" VerticalAlignment="Center"
+                                               DataContext="{Binding Valor}" Text="{Binding Erro}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
 
                 <TextBlock Text="Séries" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,8"/>
-                <Grid Margin="0,0,0,4">
+                <Grid Margin="0,0,0,8">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="160"/>
                         <ColumnDefinition Width="140"/>
                         <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Style="{StaticResource CaixaNome}"
+                             Text="{Binding NovoNome, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Nome da nova série"/>
+                    <TextBox Grid.Column="1" Style="{StaticResource CaixaPreco}"
+                             Text="{Binding NovoPrecoPrincipalTexto, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="{Binding RotuloPrecoPrincipal}"/>
+                    <TextBox Grid.Column="2" Style="{StaticResource CaixaPreco}"
+                             Text="{Binding NovoPensTexto, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding EhInternato, Converter={StaticResource BoolParaVisibilidade}}"
+                             AutomationProperties.Name="Pens. internato da nova série"/>
+                    <Button Grid.Column="3" Content="Incluir série" Command="{Binding IncluirCommand}"
+                            AutomationProperties.Name="Incluir série"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,4" Visibility="{Binding EhInternato, Converter={StaticResource BoolParaVisibilidade}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="90"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Série" Style="{StaticResource TextoRotuloResultado}"/>
                     <TextBlock Grid.Column="1" Text="Educ. Internato" Style="{StaticResource TextoRotuloResultado}"/>
                     <TextBlock Grid.Column="2" Text="Pens. Internato" Style="{StaticResource TextoRotuloResultado}"/>
                 </Grid>
-                <ItemsControl ItemsSource="{Binding Series}" KeyboardNavigation.TabNavigation="Continue">
+                <ItemsControl ItemsSource="{Binding Series}" KeyboardNavigation.TabNavigation="Continue"
+                              Visibility="{Binding EhInternato, Converter={StaticResource BoolParaVisibilidade}}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="100"/>
+                                    <ColumnDefinition Width="160"/>
                                     <ColumnDefinition Width="140"/>
                                     <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="90"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{Binding Nome}" VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="0" Style="{StaticResource CaixaNome}"
+                                         Text="{Binding NomeTexto, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="{Binding NomeTexto, StringFormat=Nome da série {0}}"/>
                                 <TextBox Grid.Column="1" Style="{StaticResource CaixaPreco}" DataContext="{Binding EducInternato}"
                                          Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
                                          AutomationProperties.Name="{Binding DataContext.NomeEducInternato, RelativeSource={RelativeSource AncestorType=Grid}}"/>
                                 <TextBox Grid.Column="2" Style="{StaticResource CaixaPreco}" DataContext="{Binding PensInternato}"
                                          Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
                                          AutomationProperties.Name="{Binding DataContext.NomePensInternato, RelativeSource={RelativeSource AncestorType=Grid}}"/>
+                                <Button Grid.Column="3" Content="Excluir" Margin="0,0,12,0"
+                                        Command="{Binding DataContext.ExcluirSerieCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding NomeTexto, StringFormat=Excluir {0}}"/>
+                                <TextBlock Grid.Column="4" Style="{StaticResource TextoErro}" VerticalAlignment="Center"
+                                           Text="{Binding Erro}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid Margin="0,0,0,4" Visibility="{Binding EhEscola, Converter={StaticResource BoolParaVisibilidade}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="90"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Série" Style="{StaticResource TextoRotuloResultado}"/>
+                    <TextBlock Grid.Column="1" Text="Mensalidade" Style="{StaticResource TextoRotuloResultado}"/>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Series}" KeyboardNavigation.TabNavigation="Continue"
+                              Visibility="{Binding EhEscola, Converter={StaticResource BoolParaVisibilidade}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" Style="{StaticResource CaixaNome}"
+                                         Text="{Binding NomeTexto, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="{Binding NomeTexto, StringFormat=Nome da série {0}}"/>
+                                <TextBox Grid.Column="1" Style="{StaticResource CaixaPreco}" DataContext="{Binding Mensalidade}"
+                                         Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="{Binding DataContext.NomeMensalidade, RelativeSource={RelativeSource AncestorType=Grid}}"/>
+                                <Button Grid.Column="2" Content="Excluir" Margin="0,0,12,0"
+                                        Command="{Binding DataContext.ExcluirSerieCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding NomeTexto, StringFormat=Excluir {0}}"/>
                                 <TextBlock Grid.Column="3" Style="{StaticResource TextoErro}" VerticalAlignment="Center"
                                            Text="{Binding Erro}"/>
                             </Grid>
@@ -108,7 +191,8 @@
 
         <DockPanel Grid.Row="2" Margin="0,16,0,0" LastChildFill="False">
             <TextBlock DockPanel.Dock="Left" Text="{Binding Mensagem}" Style="{StaticResource TextoNota}"
-                       VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                       VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="520"
+                       AutomationProperties.LiveSetting="Polite"/>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="Cancelar" IsCancel="True" Margin="0,0,8,0"/>
                 <Button Content="Salvar" Command="{Binding SalvarCommand}" Style="{StaticResource BotaoPrimario}"/>

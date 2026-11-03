@@ -1,6 +1,7 @@
 using System.Windows;
 using CalculadoraDesconto.App.ViewModels;
 using CalculadoraDesconto.App.Views;
+using CalculadoraDesconto.Core.Calculo;
 using CalculadoraDesconto.Core.Contratos;
 
 namespace CalculadoraDesconto.App.Infra;
@@ -33,9 +34,9 @@ public sealed class Navegacao : INavegacao
         janela.ShowDialog();
     }
 
-    public bool AbrirEdicaoPrecos()
+    public bool AbrirEdicaoPrecos(Modalidade modalidade)
     {
-        var vm = new EdicaoPrecosViewModel(_precos, _parametros, _dialogo);
+        var vm = new EdicaoPrecosViewModel(_precos, _parametros, _dialogo, modalidade);
         var janela = new EdicaoPrecosWindow(vm) { Owner = Dono };
         janela.ShowDialog();
         return vm.Salvou || vm.AnoAtivoMudou;
