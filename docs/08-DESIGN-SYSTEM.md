@@ -7,7 +7,7 @@
 1. **Resultado primeiro:** quem negocia precisa ler tabela, desconto e status sem rolar a tela.
 2. **Um erro nunca depende só de cor:** ícone e texto acompanham vermelho/verde.
 3. **Teclado completo:** do primeiro campo ao resultado sem mouse.
-4. **Rótulos da planilha:** "Série", "Bolsa", "Acomodação", "Valor Acordo", "Acomd. + Educacional", "%Desconto Aplicado".
+4. **Rótulos da planilha:** "Série", "Bolsa", "Acomodação", "Valor Acordo", "Acomd. + Educacional", "%Desconto Aplicado". Na Escola o campo Acomodação some e o rótulo da tabela vira "Mensalidade com bolsa"; o campo "Modo" (Internato / Escola) escolhe a fórmula.
 
 ## 2. Tipografia (Segoe UI)
 
@@ -48,7 +48,7 @@ Números do resultado com `FontFeature` de dígitos tabulares quando disponível
 | Aviso / fundo aviso | 6,44 | 8,21 | 4,5 |
 | Borda do campo / superfície | 4,72 | 4,29 | 3,0 (componentes de UI) |
 
-Todos os pares atendem AA. Recalcular ao alterar qualquer cor (script em T-019).
+Todos os pares atendem AA. Recalcular ao alterar qualquer cor.
 
 ## 4. Espaçamento, raios e elevação
 
@@ -65,12 +65,12 @@ Todos os pares atendem AA. Recalcular ao alterar qualquer cor (script em T-019).
 
 | Componente | Descrição | Estados |
 |---|---|---|
-| `ComboBox` (Série, Bolsa, Acomodação) | Lista fechada, sem opção vazia (a planilha tem uma; ver RN-08) | padrão, foco, aberto, desabilitado, erro |
+| `ComboBox` (Modo, Série, Bolsa, Acomodação) | Lista fechada, sem opção vazia (a planilha tem uma; ver RN-08) | padrão, foco, aberto, desabilitado, erro |
 | `CampoMonetario` (Valor Acordo) | Prefixo "R$", máscara pt-BR, alinhado à direita | vazio, preenchido, foco, erro ("Informe o Valor Acordo") |
 | `CartaoResultado` | Mostra "Acomd. + Educacional" e "%Desconto Aplicado" em fonte de resultado | vazio ("—"), calculado |
 | `BannerValidacao` | Faixa com ícone + mensagem original | sucesso (verde), neutro (tokens `cor-aviso`, para desconto 0%), erro (vermelho) |
-| `TabelaHistorico` | `DataGrid` somente leitura, colunas: Data/hora, Série, Bolsa, Acomodação, Tabela, Acordo, Desconto, Status | linha, selecionada, vazia ("Nenhuma simulação salva") |
-| `EditorPrecos` | Grade editável para Educ./Pens. e acomodações | célula editando, inválida, salva |
+| `TabelaHistorico` | `DataGrid` somente leitura, colunas: Data/hora, Modalidade, Série, Bolsa, Acomodação, Tabela, Acordo, Desconto, Status | linha, selecionada, vazia ("Nenhuma simulação salva" ou "Nenhuma simulação com esse filtro") |
+| `EditorPrecos` | Modo e ano letivo; Internato: Educ./Pens. e acomodações; Escola: mensalidade; incluir, renomear e excluir séries | célula editando, inválida, salva |
 | `BotaoPrimario` / `BotaoSecundario` | "Salvar no histórico", "Limpar" | padrão, hover, foco, pressionado, desabilitado |
 | `AlternadorTema` | Sistema / Claro / Escuro | 3 opções |
 
@@ -86,8 +86,9 @@ Todos os pares atendem AA. Recalcular ao alterar qualquer cor (script em T-019).
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
-│ Calculadora de Desconto                  [Tema ▾] [Histórico] │
+│ Calculadora de Desconto   [Editar preços] [Histórico] [Tema ▾]│
 ├──────────────────────────────────────────────────────────────┤
+│  Modo         [ Internato             ▾]                      │
 │  Série        [ 5º                    ▾]                      │
 │  Bolsa        [ 0%                    ▾]                      │
 │  Acomodação   [ Básico                ▾]                      │
@@ -110,7 +111,7 @@ Todos os pares atendem AA. Recalcular ao alterar qualquer cor (script em T-019).
 |---|---|
 | Contraste | WCAG AA (tabela acima) |
 | Foco | Indicador de 2 px sempre visível |
-| Ordem de Tab | Série → Bolsa → Acomodação → Valor Acordo → Limpar → Salvar → Histórico → Tema → Editar preços |
+| Ordem de Tab | Modo → Série → Bolsa → Acomodação → Valor Acordo → Limpar → Salvar → Histórico → Tema → Editar preços |
 | Atalhos | `Ctrl+L` limpar, `Ctrl+S` salvar no histórico, `Ctrl+H` histórico, `Ctrl+P` editar preços |
 | Leitor de tela | `AutomationProperties.Name` em todos os campos; banner com `LiveSetting="Polite"` |
 | Alvo de clique | Mínimo 32 × 32 px |

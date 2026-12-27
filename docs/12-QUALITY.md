@@ -6,7 +6,7 @@
 
 | Nível | Ferramenta | Escopo | Meta |
 |---|---|---|---|
-| Unitário | xUnit | `DescontoCalculator`, validação, formatação pt-BR | 100% das regras RN-01 a RN-15 cobertas |
+| Unitário | xUnit | `DescontoCalculator`, validação, formatação pt-BR | 100% das regras RN-01 a RN-16 cobertas |
 | Paridade com a planilha | xUnit + tabela de casos | TC-01 a TC-10 comparados ao Excel | 0 divergências |
 | Integração | xUnit + SQLite em memória | Repositórios, migração 001, seed | Seed igual à planilha |
 | UI manual | Checklist | Telas, teclado, temas, DPI | Checklist de release 100% |
@@ -14,7 +14,7 @@
 
 ## 2. Casos de paridade (valores conferidos)
 
-Fórmulas: `ValorTabela = Acomodação + Educ × (1 − Bolsa)`; `Desconto% = −(ValorTabela − Acordo)/Acomodação`. **Válido se `Desconto% <= 0`** (Q-01, única exceção à planilha). Percentual arredondado a 2 casas (`AwayFromZero`) apenas na exibição. Todos os valores abaixo foram recalculados por `tools/verifica_casos.py` (aritmética `decimal` exata) e são os esperados de `DescontoCalculatorTests`.
+Casos do Internato; os da Escola estão em `DescontoCalculatorTests` (fórmula em RN-16). Fórmulas: `ValorTabela = Acomodação + Educ × (1 − Bolsa)`; `Desconto% = −(ValorTabela − Acordo)/Acomodação`. **Válido se `Desconto% <= 0`** (Q-01, única exceção à planilha). Percentual arredondado a 2 casas (`AwayFromZero`) apenas na exibição. Todos os valores abaixo foram recalculados por `tools/verifica_casos.py` (aritmética `decimal` exata) e são os esperados de `DescontoCalculatorTests`.
 
 | ID | Série | Bolsa | Acomodação | Acordo (R$) | Tabela (R$) | Desconto | Status | Observação |
 |---|---|---|---|---|---|---|---|---|
@@ -45,7 +45,8 @@ public void Internato_calcula_tabela_desconto_e_status(string educ, string acomo
     string acordo, string esperadoTabela, string esperadoDesconto, StatusDesconto esperadoStatus)
 {
     static decimal D(string s) => decimal.Parse(s, CultureInfo.InvariantCulture);
-    var r = DescontoCalculator.Calcular(EntradaSimulacao.Internato(D(educ), D(acomod), D(bolsa), D(acordo)));
+    var r = DescontoCalculator.Calcular(
+        new EntradaSimulacao(Modalidade.Internato, D(educ), D(acomod), D(bolsa), D(acordo)));
     Assert.Equal(D(esperadoTabela), r.ValorTabela);
     Assert.Equal(D(esperadoDesconto), Math.Round(r.DescontoFracao, 6, MidpointRounding.AwayFromZero));
     Assert.Equal(esperadoStatus, r.Status);
@@ -78,8 +79,8 @@ public void Internato_calcula_tabela_desconto_e_status(string educ, string acomo
 
 | Item | OK |
 |---|---|
-| Versão atualizada e `CHANGELOG` escrito | ☑ 1.0.0 |
-| `dotnet test` verde em Release | ☑ 80 testes |
+| Versão atualizada e `CHANGELOG` escrito | ☑ 1.1.1 |
+| `dotnet test` verde em Release | ☑ 100 testes (CI, 03/11/2026) |
 | Publish single-file gerado com o comando do SETUP | ☑ `dist\CalculadoraDesconto.exe` |
 | Executado em Windows 10 limpo | ☐ |
 | Executado em Windows 11 limpo | ☐ |
@@ -94,7 +95,7 @@ public void Internato_calcula_tabela_desconto_e_status(string educ, string acomo
 
 | Métrica | Meta |
 |---|---|
-| Casos de paridade passando | 10/10 (78 testes automatizados no total em `dotnet test`) |
+| Casos de paridade passando | 10/10 (100 testes automatizados no total em `dotnet test`) |
 | Cobertura de linhas do domínio | ≥ 90% (Decisão proposta) |
 | Bugs de cálculo em produção | 0 |
 | Tempo de inicialização do `.exe` | Aceitável ao usuário; medir em máquina limpa e registrar (sem meta numérica inventada) |
@@ -106,7 +107,8 @@ public void Internato_calcula_tabela_desconto_e_status(string educ, string acomo
 |---|---|
 | Acordo `0` | Erro de campo, sem cálculo |
 | Acordo `2179,02` e `2.179,02` | Mesmo valor |
-| Acordo `2179.02` | Rejeitado como ambíguo (Decisão proposta) |
+| Acordo `2179.02` ou `1200'` | Aceito: vira `2179,02` e `1200,` (1.1.1) |
+| Acordo `2.179` | Ponto de milhar: vale 2179 |
 | Acordo muito abaixo do Educacional | Calcula; desconto pode passar de −100% (Q-08: sem limite). Ex.: Básico, bolsa 0%, 5º, acordo 1 → −2205/1726 = −127,75% |
 | Acordo = Valor de tabela exato | Válido, "Sem desconto aplicado" (Q-01) |
 | Acordo 1 centavo acima da tabela | Inválido (positivo) |

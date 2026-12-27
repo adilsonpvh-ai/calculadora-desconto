@@ -59,6 +59,13 @@
 - [x] **T-040** (M, M) Manual do usuário (ONBOARDING Parte B) e CHANGELOG. *Dep.:* T-031.
 - [ ] **T-041** (A, M) Teste em Windows 10 e 11 limpos (checklist de QUALITY §6). *Dep.:* T-020. *Aceite:* checklist 100%. Nesta máquina: cálculo, seed, histórico e instalador. Windows 10 limpo e Windows 11 limpo continuam pendentes.
 
+## Pendências da auditoria de docs (27/12/2026)
+
+- [ ] **T-043** (B, M) Reabrir simulação do histórico na calculadora (FLOW §5). Descrito no doc, não existe no código. *Alternativa:* decidir retirar do FLOW.
+- [ ] **T-044** (M, M) Botões "Fazer backup agora" e "Restaurar" (SECURITY §4). Hoje o backup é só automático e a restauração só aparece com banco corrompido.
+- [ ] **T-045** (B, P) Mostrar a versão em "Sobre" (SECURITY §7).
+- [ ] **T-046** (M, P) A confirmação de "Excluir série" deve avisar que a exclusão grava na hora e que Cancelar não desfaz.
+
 ## Status do código-base (27/10/2026)
 
 `dotnet test -c Release` passou (80 testes) nesta máquina Windows. O `.exe` único foi publicado e executado: o caso 5º / 0% / Básico / 2.179,02 mostrou o banner verde e gravou tabela 220600 centavos e desconto −156 bp. O instalador instala e desinstala sem alterar `dados.db`. Pendentes: T-014 (conferência no Excel, com você), T-038 (assinatura, sem certificado) e T-041 (Windows 10 e 11 limpos).

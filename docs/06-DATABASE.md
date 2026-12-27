@@ -67,7 +67,7 @@ erDiagram
 | Calculadora!G11 | `simulacao.desconto_pct_bp` |
 | Calculadora!H11 | `simulacao.status` (`Valido`, `Zero`, `Positivo`) e `simulacao.valido` (1 para `Valido` e `Zero`; 0 para `Positivo`) |
 
-## 4. DDL completa (versão 1) — `Migracoes/001_inicial.sql`
+## 4. DDL — versão 1 (`Migracoes/001_inicial.sql`) e versão 2 (`002_modalidade.sql`)
 
 `PRAGMA foreign_keys = ON` é executado em **cada conexão** pelo `BancoLocal.Abrir()` (dentro de transação o PRAGMA não tem efeito, por isso não está no script). Ajustes de 27/10/2026 em relação ao rascunho inicial (v1 ainda não distribuída): `simulacao` ganhou `status`; `desconto_zero_valido` saiu de `parametro` (Q-01: 0% é sempre válido).
 
@@ -138,6 +138,13 @@ WHERE educ_internato_cent IS NOT NULL;
 
 INSERT INTO schema_versao (versao, aplicada_em)
 VALUES (1, strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime'));
+```
+
+A versão 2 (`Migracoes/002_modalidade.sql`) recria `simulacao` e os dois índices. O que muda em relação ao DDL acima:
+
+```sql
+    modalidade            TEXT    NOT NULL CHECK (modalidade IN ('Internato', 'Escola')),  -- novo; linhas antigas ficam 'Internato'
+    valor_acomodacao_cent INTEGER NOT NULL CHECK (valor_acomodacao_cent >= 0),             -- era > 0; a Escola grava 0
 ```
 
 ## 5. Seed inicial (valores exatos da planilha) — `Seed/seed_planilha.sql`

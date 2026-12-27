@@ -15,7 +15,7 @@ flowchart TB
     end
     subgraph DOM["Camada Dominio - sem dependencias externas"]
         CALC["DescontoCalculator"]
-        ENT["Entidades: Serie, Acomodacao, Bolsa, EntradaSimulacao, ResultadoSimulacao"]
+        ENT["Entidades: Serie, Acomodacao, Bolsa, Modalidade, EntradaSimulacao, ResultadoSimulacao"]
         IFACE["Interfaces: IPrecosRepository, ISimulacaoRepository, IParametroRepository"]
         CALC --> ENT
     end
@@ -36,7 +36,7 @@ flowchart TB
 | Camada | Projeto | Responsabilidade | Não pode |
 |---|---|---|---|
 | UI | `CalculadoraDesconto.App` (`net8.0-windows`, WPF) | Telas, bindings, temas, formatação pt-BR, comandos | Conter fórmulas ou SQL |
-| Domínio | `CalculadoraDesconto.Core` (`net8.0`) | Regras RN-01…RN-15, `DescontoCalculator`, entidades, interfaces, parser/formatador pt-BR e gerador de CSV (puros) | Referenciar UI, SQLite ou `System.IO` |
+| Domínio | `CalculadoraDesconto.Core` (`net8.0`) | Regras RN-01…RN-16, `DescontoCalculator`, entidades, interfaces, parser/formatador pt-BR e gerador de CSV (puros) | Referenciar UI, SQLite ou `System.IO` |
 | Dados | `CalculadoraDesconto.Data` (`net8.0`) | Repositórios, migrações, seed, backup | Conter regras de desconto |
 | Testes | `CalculadoraDesconto.Tests` (xUnit) | Paridade com a planilha, repositórios em memória | — |
 
@@ -48,15 +48,16 @@ calculadora-desconto/
 ├── Directory.Build.props
 ├── docs/                      # os 14 arquivos .md
 ├── tools/verifica_casos.py    # confere TC-01…TC-10 com decimal exato
-├── .github/workflows/build.yml
+├── .github/workflows/         # build.yml (compila, testa, publica) e release.yml (tag vX.Y.Z)
+├── installer/                 # CalculadoraDesconto.iss (Inno Setup)
 ├── src/
 │   ├── CalculadoraDesconto.Core/
-│   │   ├── Calculo/           # DescontoCalculator, EntradaSimulacao, ResultadoSimulacao, StatusDesconto, Mensagens
+│   │   ├── Calculo/           # DescontoCalculator, EntradaSimulacao, ResultadoSimulacao, StatusDesconto, Modalidade, Mensagens
 │   │   ├── Modelos/           # Serie, Acomodacao, Bolsa, Simulacao, Alteracoes (+ ValidadorPrecos), Parametros
 │   │   ├── Contratos/         # IPrecosRepository, IParametroRepository, ISimulacaoRepository
 │   │   └── Formatacao/        # ParserMoeda, FormatadorPtBr, Conversao, ExportadorCsv
 │   ├── CalculadoraDesconto.Data/
-│   │   ├── Migracoes/         # 001_inicial.sql (recurso embutido)
+│   │   ├── Migracoes/         # 001_inicial.sql, 002_modalidade.sql (recursos embutidos)
 │   │   ├── Seed/              # seed_planilha.sql (recurso embutido)
 │   │   ├── Repositorios/      # PrecosRepository, ParametroRepository, SimulacaoRepository
 │   │   └── BancoLocal.cs      # caminho, conexão, migração, seed, integridade, backup/restauração
@@ -69,8 +70,8 @@ calculadora-desconto/
 
 ## 4. Fluxo de uma simulação
 
-1. A `MainViewModel` carrega séries, acomodações e bolsas via `IPrecosRepository` (cache em memória).
-2. Cada mudança de campo resolve Série e Acomodação para valores (`EducInternato`, `ValorAcomodacao`), monta uma `EntradaSimulacao` e chama `DescontoCalculator.Calcular(entrada)`.
+1. A `MainViewModel` carrega as séries do modo atual, acomodações e bolsas via `IPrecosRepository` (cache em memória).
+2. Cada mudança de campo resolve Série (e, no Internato, Acomodação) para valores, monta uma `EntradaSimulacao` com a `Modalidade` e chama `DescontoCalculator.Calcular(entrada)`.
 3. O resultado (`ValorTabela`, `DescontoFracao`, `StatusDesconto`) alimenta o cartão de resultado e o banner.
 4. Se o usuário clicar em "Salvar no histórico", o `ISimulacaoRepository` grava um snapshot.
 
@@ -83,18 +84,18 @@ calculadora-desconto/
 | Domínio sem I/O | Testes de paridade rápidos e determinísticos | — |
 | Repositório lê a tabela inteira e cacheia | Tabelas têm poucas dezenas de linhas | Consulta por cálculo |
 | Preços entram no calculador via `EntradaSimulacao` | Cálculo não conhece o banco | Calculador buscar preços sozinho |
-| Sem log em rede; log opcional em arquivo local (`logs\app.log`) | RNF-01 | — |
+| Sem log (nem em rede, nem em arquivo) | RNF-01 | — |
 
 ## 6. Empacotamento
 
 | Item | Proposta |
 |---|---|
 | Comando | `dotnet publish src/CalculadoraDesconto.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true` |
-| Saída | `src/CalculadoraDesconto.App/bin/Release/net8.0-windows/win-x64/publish/CalculadoraDesconto.App.exe` |
-| Nome final | `CalculadoraDesconto.exe` (via `<AssemblyName>`) |
+| Saída | `dist\CalculadoraDesconto.exe` (com `-o dist`) |
+| Nome | `CalculadoraDesconto.exe`, definido por `<AssemblyName>` |
 | Dados | Não vão dentro do `.exe`; criados em `%LOCALAPPDATA%\CalculadoraDesconto\` |
 | Atualização | Substituir o `.exe`; migrações do banco rodam sozinhas |
-| Opcional | Instalador (Inno Setup/MSIX) e assinatura na Fase 4 |
+| Instalador | Inno Setup (`installer/`); assinatura de código pendente (T-038) |
 
 ## 7. Qualidades arquiteturais
 

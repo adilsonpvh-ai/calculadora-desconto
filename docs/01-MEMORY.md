@@ -1,13 +1,13 @@
 # MEMORY — Memória do projeto
 
-> Leia este arquivo primeiro se você é um agente de IA ou um novo dev. Ele resume contexto, decisões, glossário e armadilhas. Mantenha-o atualizado a cada decisão. Última atualização: 03/11/2026.
+> Leia este arquivo primeiro se você é um agente de IA ou um novo dev. Ele resume contexto, decisões, glossário e armadilhas. Mantenha-o atualizado a cada decisão. Última atualização: 27/12/2026.
 
 ## 1. Contexto em 30 segundos
 
 - **O que é:** um `.exe` Windows, offline, sem Excel, que substitui a planilha de cálculo de desconto escolar (aba "Calculadora VIP 2" + aba "Dados").
 - **Quem pediu:** Adilson Barbosa Lacerda Lima.
 - **Armazenamento:** só valores, local (SQLite proposto): tabelas de preços e, opcionalmente, histórico de simulações.
-- **Estado em 27/10/2026:** Q-01…Q-10 resolvidas. Core, Data e Tests verdes no Windows (`dotnet test -c Release`, 80 testes). O `.exe` 1.0.0 foi publicado e executado nesta máquina. Pendem a conferência no Excel (T-014), a assinatura (T-038, sem certificado) e o teste em Windows 10 e 11 limpos (T-041).
+- **Estado em 27/12/2026:** versão 1.1.1 publicada em 03/11/2026, com os modos Internato e Escola; 100 testes verdes no CI. Pendem a conferência no Excel (T-014), a assinatura (T-038, sem certificado), o teste em Windows 10 e 11 limpos (T-041) e T-043 a T-046 (achados da auditoria de docs).
 
 ## 2. Fórmulas (fonte da verdade: planilha)
 

@@ -27,19 +27,25 @@
 
 ## 3. Fórmulas formais
 
-Notação: `E` = Educacional Internato da série (coluna "Educ." de Dados); `P` = valor da Acomodação escolhida; `B` = Bolsa (0, 0,5 ou 1); `A` = Valor Acordo.
+Notação: `E` = Educacional Internato da série (coluna "Educ." de Dados); `M` = mensalidade da Escola (coluna Externato); `P` = valor da Acomodação escolhida; `B` = Bolsa (0, 0,5 ou 1); `A` = Valor Acordo.
 
 ```text
+Internato:
 ValorTabela = P + E × (1 − B)            (planilha G9)
 Desconto%   = −(ValorTabela − A) / P      (planilha G11; Q-07 confirmada)
+
+Escola (D-22, RN-16):
+ValorTabela = M × (1 − B)
+Desconto%   = −(ValorTabela − A) / M
+
 Válido      = Desconto% <= 0              (planilha H11 usa < 0; Q-01: o usuário decidiu que 0% é válido)
 ```
 
 Pontos críticos:
-- A bolsa incide **somente** em `E`, nunca em `P`.
-- O denominador de `Desconto%` é `P` (acomodação), **não** `ValorTabela`.
+- A bolsa incide **somente** em `E` (Internato) ou em `M` (Escola), nunca em `P`.
+- O denominador de `Desconto%` é `P` (acomodação) no Internato e `M` (mensalidade cheia) na Escola, **não** `ValorTabela`.
 - `Desconto% < 0` significa desconto; `= 0` sem desconto (válido, "Sem desconto aplicado"); `> 0` acréscimo (inválido).
-- Escopo (Q-02): só Internato, séries 5º a 3º E.M. Externato e 1º–4º estão fora (dados de referência no banco; possível evolução futura).
+- Escopo (D-22): Internato (seed 5º a 3º E.M.) e Escola (seed 1º a 3º E.M., sem acomodação). As séries são editáveis nos dois modos.
 - A planilha mostra o resultado como fração formatada em percentual; o sistema guarda a fração em `decimal` e exibe com 2 casas.
 
 ### 3.1 Exemplos conferidos
@@ -60,11 +66,11 @@ Valores soltos: 2940, 2500, 698, 698; `2940 − 698 = 2242`; `2500 − 698 = 180
 
 | Entidade | Campos principais |
 |---|---|
-| `Serie` | nome, ordem, educ_internato, pens_internato, educ_externato (referência, não usado), ano_letivo (internato nulo em 1º–4º) |
+| `Serie` | nome, ordem, educ_internato, pens_internato, educ_externato (mensalidade da Escola), ano_letivo; cada par de colunas é nulo quando a série não existe no modo |
 | `Acomodacao` | nome, valor, ordem, ano_letivo |
 | `Bolsa` | rotulo, percentual (0, 50, 100) |
 | `Parametro` | chave, valor (ex.: `ano_letivo_ativo`, `tema`) |
-| `Simulacao` | data_hora, serie, bolsa, acomodacao, valor_tabela, valor_acordo, desconto_pct, status, valido |
+| `Simulacao` | data_hora, ano_letivo, modalidade, serie, bolsa, acomodacao, valor_educ, valor_acomodacao, valor_tabela, valor_acordo, desconto_pct, status, valido |
 
 Valores monetários ficam em **centavos inteiros** no SQLite (`INTEGER`) e viram `decimal` no repositório. DDL completa em [06-DATABASE.md](06-DATABASE.md).
 
@@ -72,7 +78,9 @@ Valores monetários ficam em **centavos inteiros** no SQLite (`INTEGER`) e viram
 
 ```csharp
 // Entrada numérica: a UI resolve Série/Acomodação para valores antes de chamar o calculador
-public sealed record EntradaSimulacao(decimal EducInternato, decimal ValorAcomodacao, decimal Bolsa, decimal ValorAcordo);
+public enum Modalidade { Internato, Escola }
+// Educacional: Educ. da série (Internato) ou mensalidade (Escola). ValorAcomodacao fica 0 na Escola.
+public sealed record EntradaSimulacao(Modalidade Modalidade, decimal Educacional, decimal ValorAcomodacao, decimal Bolsa, decimal ValorAcordo);
 public enum StatusDesconto { Valido, Zero, Positivo }   // Zero é VÁLIDO (Q-01)
 public sealed record ResultadoSimulacao(decimal ValorTabela, decimal DescontoFracao, StatusDesconto Status);  // EhValido = Valido ou Zero
 ```
@@ -82,15 +90,15 @@ public sealed record ResultadoSimulacao(decimal ValorTabela, decimal DescontoFra
 | Situação | Comportamento |
 |---|---|
 | Valor Acordo vazio, ≤ 0 ou não numérico | Campo marcado com erro, resultado limpo, mensagem "Informe o Valor Acordo" (Decisão proposta; a planilha trataria vazio como 0 e mostraria "Parabéns") |
-| Série/Acomodação/Bolsa não selecionada | Resultado limpo, nenhum cálculo |
-| Bolsa fora de 0–1, acomodação ≤ 0 (Internato), educ < 0 ou acordo ≤ 0 | `ArgumentOutOfRangeException` no domínio; UI mostra erro genérico |
+| Série ou Bolsa não selecionada (Internato: também Acomodação) | Resultado limpo, nenhum cálculo |
+| Bolsa fora de 0–1, acordo ≤ 0, acomodação ≤ 0 ou educ < 0 (Internato), mensalidade ≤ 0 (Escola) | `ArgumentOutOfRangeException` no domínio; UI mostra erro genérico |
 | Banco ausente | Cria e aplica seed na 1ª execução |
 | Banco corrompido | Oferece restaurar último backup ou recriar com seed (nunca apaga sem confirmar) |
 | Falha ao gravar histórico | Cálculo continua funcionando; aviso não bloqueante |
 
 ## 7. Performance
 
-Cálculo é aritmética de 3 operações; sem requisito além de recalcular a cada tecla sem travar. Leitura das tabelas de preços uma vez ao abrir e a cada edição salva (cache em memória). Histórico com paginação a partir de 1.000 linhas (Decisão proposta).
+Cálculo é aritmética de 3 operações; sem requisito além de recalcular a cada tecla sem travar. Leitura das tabelas de preços uma vez ao abrir e a cada edição salva (cache em memória). Histórico paginado em 200 linhas por página.
 
 ## 8. Localização pt-BR
 
@@ -98,7 +106,7 @@ Cálculo é aritmética de 3 operações; sem requisito além de recalcular a ca
 |---|---|
 | Moeda | `R$ 2.179,02` (`N2` / `C2` com pt-BR) |
 | Percentual | `-1,56%` (2 casas, sinal negativo preservado) |
-| Entrada | Aceita `2179,02` e `2.179,02`; rejeita ponto decimal ambíguo |
+| Entrada | Aceita `2179,02`, `2.179,02` e `R$ 2.179,02`; apóstrofo e ponto com 1 ou 2 casas viram vírgula (`1200'`, `2179.02`); `2.179` é milhar; rejeita sinal, notação científica e valores acima de 9.999.999,99 |
 | Data/hora | `dd/MM/aaaa HH:mm`; armazenado em ISO 8601 |
 | Arredondamento | `MidpointRounding.AwayFromZero` na exibição (igual ao Excel) |
 
@@ -112,6 +120,6 @@ dotnet publish src/CalculadoraDesconto.App -c Release -r win-x64 --self-containe
 
 ## 10. Testes
 
-- Unitários do `DescontoCalculator` com os casos TC-01 a TC-10 de [QUALITY](12-QUALITY.md).
+- Unitários do `DescontoCalculator`: casos TC-01 a TC-10 de [QUALITY](12-QUALITY.md) (Internato) e casos da Escola.
 - Integração dos repositórios com SQLite em memória (`Data Source=:memory:`).
 - Teste manual de UI com checklist de release.

@@ -77,7 +77,7 @@ Neste ponto os preços ainda ficam em um arquivo de seed embutido (somente leitu
 | R-03 | Preços da planilha mudarem durante o projeto | Média | Médio | Edição de preços (Fase 2) e `ano_letivo` |
 | R-04 | SmartScreen bloqueia o `.exe` sem assinatura | Alta | Médio | Orientação no ONBOARDING; assinatura na Fase 4 |
 | R-05 | Single-file com WPF/SQLite falha em máquina limpa | Baixa | Alto | `IncludeNativeLibrariesForSelfExtract`; teste T-041 |
-| R-06 | Escopo crescer (Externato, 1º–4º, PDF) | Média | Médio | Externato/1º–4º fora do escopo (Q-02); PDF fora (Q-05: só CSV) |
+| R-06 | Escopo crescer (PDF, nome do aluno) | Média | Médio | PDF fora (Q-05: só CSV); nome fora (Q-04). Externato/1º–4º entraram pelo modo Escola (D-22) |
 | R-07 | Perda do `.db` | Baixa | Alto | Backup automático e restauração |
 | R-08 | Dados pessoais de alunos sem proteção | Baixa | Alto | Q-04 resolvida: o sistema não guarda nome |
 

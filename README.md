@@ -59,4 +59,4 @@ Saída: `dist\CalculadoraDesconto.exe` (não exige .NET instalado). O workflow `
 
 ## Status
 
-Core/Data/Tests: `dotnet test -c Release` verde (80 testes). O `.exe` 1.0.0 foi publicado em `dist\` e executado nesta máquina. Pendências: conferência no Excel, assinatura e teste em Windows limpo (`docs/11-TASKS.md`).
+Versão 1.1.1 (instalador em [releases](https://github.com/adilsonpvh-ai/calculadora-desconto/releases)). 100 testes verdes no CI em 03/11/2026. Pendências: conferência no Excel, assinatura, teste em Windows limpo e T-043 a T-046 (`docs/11-TASKS.md`).

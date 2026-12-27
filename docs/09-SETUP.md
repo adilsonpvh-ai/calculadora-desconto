@@ -67,7 +67,7 @@ dotnet publish src/CalculadoraDesconto.App -c Release -r win-x64 --self-containe
 |---|---|
 | Comando mínimo do projeto | `dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true` |
 | Flag extra recomendada | `IncludeNativeLibrariesForSelfExtract` (WPF e SQLite usam DLLs nativas); validar em máquina limpa (T-041) |
-| Saída | `dist\CalculadoraDesconto.App.exe` (renomear via `<AssemblyName>CalculadoraDesconto</AssemblyName>`) |
+| Saída | `dist\CalculadoraDesconto.exe` (nome definido por `<AssemblyName>`) |
 | Hash | `Get-FileHash dist\CalculadoraDesconto.exe -Algorithm SHA256` |
 | Tamanho | Self-contained é grande (inclui o runtime); não há meta de tamanho definida |
 
@@ -87,7 +87,7 @@ Se o Inno Setup estiver só no perfil do usuário, o compilador fica em `%LOCALA
 |---|---|
 | Banco | `%LOCALAPPDATA%\CalculadoraDesconto\dados.db` |
 | Backups | `%LOCALAPPDATA%\CalculadoraDesconto\backup\` |
-| Log local (opcional) | `%LOCALAPPDATA%\CalculadoraDesconto\logs\app.log` |
+| Log | O app não grava log |
 | Exportações CSV | Pasta escolhida pelo usuário |
 
 Abrir a pasta: `explorer "$env:LOCALAPPDATA\CalculadoraDesconto"`. Para "zerar" o app, feche-o e apague `dados.db` (um novo será criado com o seed).
@@ -103,9 +103,9 @@ Abrir a pasta: `explorer "$env:LOCALAPPDATA\CalculadoraDesconto"`. Para "zerar" 
 | Educ. internato 5º–9º | 480 |
 | Educ. internato 1º–3º E.M | 698 |
 | Pens. (todas as séries com internato) | 1726 |
-| Externato 1º a 5º (referência, não usado no cálculo) | 450 |
-| Externato 6º–9º | 480 |
-| Externato E.M | 698 |
+| Mensalidade da Escola, 1º a 5º (coluna Externato) | 450 |
+| Mensalidade da Escola, 6º–9º | 480 |
+| Mensalidade da Escola, E.M | 698 |
 | Básico / VIP 1 / VIP 2 | 1726 / 1984 / 2242 |
 | Bolsa | 0, 50, 100% |
 

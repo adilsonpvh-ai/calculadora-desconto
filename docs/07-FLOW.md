@@ -6,14 +6,19 @@
 
 ```mermaid
 flowchart TD
-    A([Usuário altera um campo]) --> B{Série, Bolsa e Acomodação escolhidas?}
+    A([Usuário altera um campo]) --> B{Série e Bolsa escolhidas? No Internato, também Acomodação}
     B -- Não --> L[Limpar resultado]
     B -- Sim --> C{Valor Acordo maior que zero?}
     C -- Não --> E["Mostrar erro: Informe o Valor Acordo"]
-    C -- Sim --> D["Buscar Educ. internato da série e valor da acomodação"]
+    C -- Sim --> M{Modo?}
+    M -- Internato --> D["Buscar Educ. internato da série e valor da acomodação"]
     D --> F["ValorTabela = Acomodação + Educ x (1 - Bolsa)"]
     F --> G["Desconto = -(ValorTabela - Acordo) / Acomodação"]
+    M -- Escola --> N["Buscar mensalidade da série"]
+    N --> O["ValorTabela = Mensalidade x (1 - Bolsa)"]
+    O --> P["Desconto = -(ValorTabela - Acordo) / Mensalidade"]
     G --> H[Exibir ValorTabela e Desconto com 2 casas]
+    P --> H
     H --> V([Ir para validação])
 ```
 
@@ -40,9 +45,9 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A([Abrir Editar preços]) --> B["Carregar série, acomodação e ano letivo ativo"]
+    A([Abrir Editar preços]) --> B["Carregar séries do modo, acomodações (Internato) e ano letivo ativo"]
     B --> C[Usuário edita valores na grade]
-    C --> D{Todos os valores são números maiores ou iguais a zero?}
+    C --> D{Valores válidos e nomes únicos?}
     D -- Não --> E[Marcar célula inválida e bloquear Salvar]
     E --> C
     D -- Sim --> F[Clicar em Salvar]
@@ -54,6 +59,8 @@ flowchart TD
     K --> M([Calculadora recalcula])
     J --> C
 ```
+
+A validade segue RULES §1.5: Educ. e Pens. ≥ 0; acomodação e mensalidade > 0. **Incluir** e **Excluir** série fazem backup e gravam na hora, sem passar pelo botão Salvar.
 
 O ano letivo ativo aparece na mesma tela. Trocar o ano grava `ano_letivo_ativo` e recarrega a grade. "Criar ano" copia série e acomodação do ano exibido e não copia simulações (Q-03).
 
@@ -91,7 +98,7 @@ flowchart LR
 
 | Estado | Condição | Resultado | Banner |
 |---|---|---|---|
-| Vazio | Algum campo de seleção vazio | "—" | oculto |
+| Vazio | Série ou Bolsa vazia (Internato: também Acomodação) | "—" | oculto |
 | Acordo ausente | Valor Acordo vazio ou ≤ 0 | "—" | erro de campo |
 | Desconto | Desconto < 0 | tabela e % | verde |
 | Zero | Desconto = 0 | tabela e 0,00% | neutro "Sem desconto aplicado" (válido) |
@@ -99,4 +106,6 @@ flowchart LR
 
 ## 7. Exemplo percorrido
 
-Entrada: 5º, 0%, Básico, 2.179,02 → tabela 1726 + 480 = 2206 → desconto −(2206 − 2179,02)/1726 = −1,56% → menor que zero → banner verde "Parabéns, Desconto correto!".
+Internato: 5º, 0%, Básico, 2.179,02 → tabela 1726 + 480 = 2206 → desconto −(2206 − 2179,02)/1726 = −1,56% → menor que zero → banner verde "Parabéns, Desconto correto!".
+
+Escola: mensalidade 450, bolsa 0%, acordo 400 → tabela 450 → desconto −(450 − 400)/450 = −11,11% → banner verde.

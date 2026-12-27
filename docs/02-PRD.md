@@ -1,7 +1,7 @@
 # PRD — Calculadora de Desconto Escolar (Desktop Windows)
 
 > Documento de requisitos do produto. Fatos extraídos da planilha original são tratados como verdade; tudo o que é escolha de projeto está marcado como **Decisão proposta**.
-> Última atualização: 27/10/2026 (Q-01…Q-10 resolvidas). Documentos relacionados: [TRD](04-TRD.md) · [RULES](03-RULES.md) · [TASKS](11-TASKS.md) · [MEMORY](01-MEMORY.md).
+> Última atualização: 27/12/2026 (D-22: Escola no produto). Documentos relacionados: [TRD](04-TRD.md) · [RULES](03-RULES.md) · [TASKS](11-TASKS.md) · [MEMORY](01-MEMORY.md).
 
 ## 1. Problema
 
@@ -20,7 +20,8 @@ Hoje o cálculo do desconto escolar é feito em uma planilha Excel de 2 abas (**
 ## 3. Objetivos e não objetivos
 
 **Objetivos**
-- Reproduzir 100% dos resultados da aba "Calculadora VIP 2" (valor de tabela, % desconto, mensagem de validação).
+- Reproduzir 100% dos resultados da aba "Calculadora VIP 2" (valor de tabela, % desconto, mensagem de validação) no modo Internato.
+- Calcular também o desconto da Escola, sobre a mensalidade (D-22, RN-16).
 - Rodar com duplo clique, sem instalar Excel e sem internet.
 - Permitir atualizar preços sem recompilar.
 - (Opcional) guardar histórico das simulações e exportar em CSV.
@@ -28,7 +29,6 @@ Hoje o cálculo do desconto escolar é feito em uma planilha Excel de 2 abas (**
 **Não objetivos (versão atual)**
 - Servidor, nuvem, contas de usuário, sincronização entre computadores.
 - Emissão de boletos, contratos ou integração com sistema financeiro.
-- Cálculo para Externato e séries 1º–4º (existem em "Dados", mas a calculadora original não os usa): **fora do escopo** (Q-02 resolvida: seguir a planilha); possível evolução futura.
 - Cálculo auxiliar N29:S31 como função separada (Q-06 resolvida: não).
 - Nome do aluno no histórico (Q-04 resolvida: não).
 - Exportação em PDF (Q-05 resolvida: só CSV).
@@ -38,20 +38,22 @@ Hoje o cálculo do desconto escolar é feito em uma planilha Excel de 2 abas (**
 
 | ID | Requisito | Origem | Fase |
 |---|---|---|---|
-| RF-01 | Selecionar Série entre 5º, 6º, 7º, 8º, 9º, 1º E.M, 2º E.M, 3º E.M (sem opção vazia) | Planilha (lista G6) | MVP |
+| RF-01 | Selecionar Série do modo atual, sem opção vazia. Seed: Internato 5º a 3º E.M; Escola 1º a 3º E.M | Planilha (lista G6) + D-22 | MVP |
 | RF-02 | Selecionar Bolsa entre 0%, 50% e 100% | Planilha (lista G7) | MVP |
-| RF-03 | Selecionar Acomodação entre Básico, VIP 1 e VIP 2 | Planilha (lista G8) | MVP |
+| RF-03 | No Internato, selecionar Acomodação entre Básico, VIP 1 e VIP 2 (a Escola não tem acomodação) | Planilha (lista G8) | MVP |
 | RF-04 | Digitar Valor Acordo (formato pt-BR, ex.: 2.179,02) | Planilha (G10) | MVP |
-| RF-05 | Calcular e exibir "Acomd. + Educacional" = Acomodação + Educ × (1 − Bolsa) | Planilha (G9) | MVP |
-| RF-06 | Calcular e exibir "%Desconto Aplicado" = −(ValorTabela − ValorAcordo) / Acomodação (Q-07 confirmada) | Planilha (G11) | MVP |
+| RF-05 | Calcular e exibir o valor de tabela. Internato ("Acomd. + Educacional") = Acomodação + Educ × (1 − Bolsa); Escola ("Mensalidade com bolsa") = Mensalidade × (1 − Bolsa) | Planilha (G9) + D-22 | MVP |
+| RF-06 | Calcular e exibir "%Desconto Aplicado" = −(ValorTabela − ValorAcordo) / Acomodação no Internato (Q-07 confirmada) ou / Mensalidade na Escola | Planilha (G11) + D-22 | MVP |
 | RF-07 | Exibir banner de validação: verde "Parabéns, Desconto correto!" (desconto < 0), neutro "Sem desconto aplicado" (desconto = 0, válido — Q-01, única exceção à planilha) e vermelho "Desconto não pode ser Positivo, Favor Corrigir!" (desconto > 0) | Planilha (H11) + Q-01 | MVP |
 | RF-08 | Recalcular automaticamente a cada alteração de campo (sem botão obrigatório) | Decisão proposta | MVP |
-| RF-09 | Tela para editar preços (Educ. internato por série, Pens., acomodações) | Decisão proposta | Fase 2 |
+| RF-09 | Tela para editar preços (Internato: Educ., Pens. e acomodações; Escola: mensalidade) | Decisão proposta + D-22 | Fase 2 |
 | RF-10 | Seed inicial com os valores exatos da planilha | Decisão proposta | Fase 2 |
 | RF-11 | Salvar simulação no histórico e consultar/filtrar | Decisão proposta (opcional) | Fase 3 |
 | RF-12 | Exportar histórico para CSV | Decisão proposta (opcional) | Fase 3 |
 | RF-13 | Alternar tema claro/escuro | Decisão proposta | MVP |
 | RF-14 | Backup e restauração do arquivo `.db` | Decisão proposta | Fase 2 |
+| RF-15 | Escolher o modo Internato ou Escola | D-22 | 1.1.0 |
+| RF-16 | Incluir, renomear e excluir séries nos dois modos; o nome é único no ano | D-22 | 1.1.0 |
 
 ## 5. Requisitos não funcionais
 
@@ -97,7 +99,7 @@ Hoje o cálculo do desconto escolar é feito em uma planilha Excel de 2 abas (**
 |---|---|---|---|
 | Q-01 ✅ | Desconto exatamente 0% deve ser válido? | **Sim.** Regra: válido se `Desconto% <= 0`; só desconto positivo (acordo acima da tabela) é erro. Desconto 0 mostra a mensagem neutra "Sem desconto aplicado". O parâmetro `desconto_zero_valido` foi **removido** | RN-06, RN-07, TC-07, TC-08, FLOW |
 | Q-07 ✅ | O denominador ser o preço da acomodação é intencional? | **Sim — seguir a planilha:** `Desconto% = −(ValorTabela − ValorAcordo) / ValorDaAcomodação` | RN-04 |
-| Q-02 ✅ | Externato e séries 1º–4º entram na calculadora? | **Não — seguir a planilha** ("Só segue a planilha que eu te mandei", 27/10/2026). Externato e 1º–4º ficam **fora do escopo**; possível evolução futura (exigiria definir regra de denominador sem acomodação). Seus valores permanecem no banco só como dados de referência | RN-03, RN-08, DATABASE |
+| Q-02 ✅ | Externato e séries 1º–4º entram na calculadora? | Em 27/10/2026: **não**. **Substituída por D-22 em 03/11/2026: sim**, no modo Escola (mensalidade da coluna Externato) | RN-08, RN-16, DATABASE |
 | Q-03 ✅ | Preços mudam por ano letivo? Qual o ano inicial? | **Sim.** O seed da 1ª execução usa o ano corrente do PC, sem perguntar. Outro ano se cria em Editar preços, copiando série e acomodação | RN-13, T-027 |
 | Q-04 ✅ | Incluir nome do aluno no histórico? | **Não.** T-035 não se aplica | SECURITY §5 |
 | Q-05 ✅ | Exportação: CSV, PDF ou nada? | **Só CSV** | RF-12 |
@@ -117,7 +119,7 @@ Nenhuma.
 **Aba "Calculadora VIP 2"**: entradas Série, Bolsa, Acomodação, Valor Acordo; saídas G9, G11 e H11. Exemplo: 5º, bolsa 0, Básico, acordo 2179,02 → tabela 2206 → desconto −1,56%.
 
 **Lacunas da planilha registradas**
-- Só a coluna Internato é usada; Externato e 1º–4º existem na aba Dados mas não entram na calculadora — e **continuam fora do sistema** (Q-02).
+- A calculadora da planilha só usa a coluna Internato; Externato e 1º–4º entram no sistema pelo modo Escola (D-22).
 - A aba se chama "VIP 2", mas atende os 3 tipos de acomodação.
 - O dropdown de Série tem uma opção vazia.
 - Fórmulas dependem de `VLOOKUP`/`IFS` (Excel 2019+).

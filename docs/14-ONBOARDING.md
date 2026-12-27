@@ -10,7 +10,7 @@
 |---|---|
 | 0–3 | Leia o resumo e as fórmulas em [01-MEMORY.md](01-MEMORY.md) §1–§2 |
 | 3–6 | Leia o problema e os requisitos em [02-PRD.md](02-PRD.md) §1–§4 |
-| 6–9 | Leia as regras RN-01…RN-15 em [03-RULES.md](03-RULES.md) |
+| 6–9 | Leia as regras RN-01…RN-16 em [03-RULES.md](03-RULES.md) |
 | 9–12 | Veja a arquitetura em [05-ARCHITECTURE.md](05-ARCHITECTURE.md) e as tabelas em [06-DATABASE.md](06-DATABASE.md) |
 | 12–15 | Rode os testes (ver A.3) e abra os casos TC-01…TC-10 em [12-QUALITY.md](12-QUALITY.md) |
 
@@ -42,7 +42,7 @@ Pré-requisitos e criação da solução do zero estão em [09-SETUP.md](09-SETU
 ## A.5 Checklist do primeiro dia
 
 - [ ] Li MEMORY e RULES
-- [ ] Entendi que o denominador do desconto é a **acomodação** (Q-07)
+- [ ] Entendi que o denominador do desconto é a **acomodação** no Internato (Q-07) e a **mensalidade** na Escola (D-22)
 - [ ] Sei que desconto 0% é **válido** (Q-01)
 - [ ] `dotnet test` passa
 - [ ] Sei onde fica o banco: `%LOCALAPPDATA%\CalculadoraDesconto\dados.db`
@@ -58,13 +58,16 @@ Dê duplo clique em `CalculadoraDesconto.exe`. Não precisa do Excel nem de inte
 
 | Passo | O que fazer |
 |---|---|
-| 1 | Escolha a **Série** (5º a 3º E.M) |
-| 2 | Escolha a **Bolsa** (0%, 50% ou 100%) |
-| 3 | Escolha a **Acomodação** (Básico, VIP 1 ou VIP 2) |
-| 4 | Digite o **Valor Acordo**, por exemplo `2179,02` |
-| 5 | Leia **Acomd. + Educacional**, **%Desconto Aplicado** e a mensagem colorida |
+| 1 | Escolha o **Modo**: Internato ou Escola |
+| 2 | Escolha a **Série** (na primeira instalação: Internato 5º a 3º E.M; Escola 1º a 3º E.M) |
+| 3 | Escolha a **Bolsa** (0%, 50% ou 100%) |
+| 4 | Só no Internato: escolha a **Acomodação** (Básico, VIP 1 ou VIP 2) |
+| 5 | Digite o **Valor Acordo**, por exemplo `2179,02` |
+| 6 | Leia **Acomd. + Educacional** (na Escola, **Mensalidade com bolsa**), **%Desconto Aplicado** e a mensagem colorida |
 
 Exemplo: 5º, bolsa 0%, Básico, acordo 2.179,02 → tabela R$ 2.206,00, desconto −1,56%, mensagem verde "Parabéns, Desconto correto!".
+
+Exemplo da Escola: mensalidade R$ 450,00, bolsa 0%, acordo 400,00 → tabela R$ 450,00, desconto −11,11%.
 
 ## B.3 Entenda as mensagens
 
@@ -76,9 +79,9 @@ Exemplo: 5º, bolsa 0%, Básico, acordo 2.179,02 → tabela R$ 2.206,00, descont
 
 ## B.4 Outras telas (quando disponíveis)
 
-- **Editar preços:** altere mensalidades e acomodações; o programa faz backup antes de salvar. Para outro ano letivo, escolha o ano ou crie um novo: os preços são copiados do ano que está na tela, e o histórico antigo não muda.
+- **Editar preços:** escolha o modo. No Internato você altera Educ., Pens. e acomodações; na Escola, a mensalidade. Os dois modos incluem, renomeiam e excluem séries: **Incluir** e **Excluir** gravam na hora (Cancelar não desfaz); preços e nomes editados só valem depois de **Salvar**. O programa faz backup antes de gravar. Para outro ano letivo, escolha o ano ou crie um novo: os preços são copiados do ano que está na tela, e o histórico antigo não muda.
 - **Histórico:** consulte simulações salvas, filtre por data, série ou acomodação, e exporte em CSV.
-- **Tema:** alterne entre claro e escuro no canto superior.
+- **Tema:** Sistema, Claro ou Escuro, no canto superior.
 
 ## B.5 Atalhos
 
@@ -89,5 +92,5 @@ Exemplo: 5º, bolsa 0%, Básico, acordo 2.179,02 → tabela R$ 2.206,00, descont
 | Sintoma | Causa provável | Solução |
 |---|---|---|
 | Windows avisa "O Windows protegeu o computador" | Executável sem assinatura (até a Fase 4) | Clique em "Mais informações" → "Executar assim mesmo", se o arquivo veio de fonte confiável |
-| Valor Acordo não aceita o número | Formato inválido | Use vírgula decimal, ex.: `2179,02` |
+| Valor Acordo não aceita o número | Formato inválido ou valor zero | Use vírgula decimal, ex.: `2179,02`; ponto decimal vira vírgula sozinho |
 | Preços parecem antigos | Tabela não atualizada para o ano | Abra Editar preços |
