@@ -10,3 +10,7 @@ Docs: layout novo · Tipo: app desktop · Módulos: nenhum
 - `src/CalculadoraDesconto.Data`: SQLite, migrações, seed e backup.
 - `src/CalculadoraDesconto.App`: WPF/MVVM, só Windows.
 - `tests/CalculadoraDesconto.Tests`: xUnit (`dotnet test`).
+
+## README
+
+Se a mudança alterar o que o projeto faz ou como se instala e roda, atualize o README.md da raiz na mesma mudança.
