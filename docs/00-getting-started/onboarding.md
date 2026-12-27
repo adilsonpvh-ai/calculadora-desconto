@@ -79,7 +79,7 @@ Exemplo da Escola: mensalidade R$ 450,00, bolsa 0%, acordo 400,00 → tabela R$ 
 
 ## B.4 Outras telas (quando disponíveis)
 
-- **Editar preços:** escolha o modo. No Internato você altera Educ., Pens. e acomodações; na Escola, a mensalidade. Os dois modos incluem, renomeiam e excluem séries: **Incluir** e **Excluir** gravam na hora (Cancelar não desfaz); preços e nomes editados só valem depois de **Salvar**. O programa faz backup antes de gravar. Para outro ano letivo, escolha o ano ou crie um novo: os preços são copiados do ano que está na tela, e o histórico antigo não muda.
+- **Editar preços:** escolha o modo. No Internato você altera Educ., Pens. e acomodações; na Escola, a mensalidade. Os dois modos incluem, renomeiam e excluem séries: **Incluir** e **Excluir** gravam na hora (Cancelar não desfaz); preços e nomes editados só valem depois de **Salvar**, e fechar a tela com edição não salva pede confirmação. O programa faz backup antes de gravar. Para outro ano letivo, escolha o ano ou crie um novo: os preços são copiados do ano que está na tela, e o histórico antigo não muda.
 - **Histórico:** consulte simulações salvas, filtre por data, série ou acomodação, e exporte em CSV.
 - **Tema:** Sistema, Claro ou Escuro, no canto superior.
 

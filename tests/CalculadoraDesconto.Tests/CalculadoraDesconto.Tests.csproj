@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <!-- Os testes não dependem de ICU/cultura do SO (formatação pt-BR é explícita no Core). -->
@@ -14,5 +14,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\CalculadoraDesconto.Core\CalculadoraDesconto.Core.csproj" />
     <ProjectReference Include="..\..\src\CalculadoraDesconto.Data\CalculadoraDesconto.Data.csproj" />
+    <ProjectReference Include="..\..\src\CalculadoraDesconto.App\CalculadoraDesconto.App.csproj" />
   </ItemGroup>
 </Project>

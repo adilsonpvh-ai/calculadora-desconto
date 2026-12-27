@@ -31,8 +31,7 @@ public static class DescontoCalculator
                 denominador = entrada.Educacional;
                 break;
             default:
-                throw new ArgumentOutOfRangeException(
-                    nameof(entrada), entrada.Modalidade, RotulosModalidade.NaoTratada(entrada.Modalidade));
+                throw new ArgumentOutOfRangeException(nameof(entrada), entrada.Modalidade, null);
         }
 
         decimal desconto = -(valorTabela - entrada.ValorAcordo) / denominador;
@@ -65,7 +64,7 @@ public static class DescontoCalculator
                     throw new ArgumentOutOfRangeException(nameof(e), e.Educacional, "Mensalidade deve ser maior que zero (é o denominador).");
                 break;
             default:
-                throw new ArgumentOutOfRangeException(nameof(e), e.Modalidade, RotulosModalidade.NaoTratada(e.Modalidade));
+                throw new ArgumentOutOfRangeException(nameof(e), e.Modalidade, null);
         }
     }
 }

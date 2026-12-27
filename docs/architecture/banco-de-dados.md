@@ -203,8 +203,8 @@ SELECT * FROM simulacao ORDER BY data_hora DESC LIMIT :limite OFFSET :deslocamen
 | Versão | `schema_versao` guarda a última versão; scripts `001_inicial.sql`, `002_modalidade.sql` aplicados em ordem dentro de transação. A versão 2 recria `simulacao` com `modalidade` (`Internato` ou `Escola`; linhas antigas ficam `Internato`) e passa a aceitar `valor_acomodacao_cent >= 0` (Escola grava 0 e acomodação "—") |
 | Chaves estrangeiras | `PRAGMA foreign_keys = ON` em toda conexão |
 | Validação | `CHECK` no banco repete as regras (valores ≥ 0, bolsa 0–10000, acordo > 0) |
-| Backup | Cópia do `.db` (API de backup do SQLite) ao abrir o app e antes de salvar preços; manter os 10 últimos (implementado). Restauração: `BancoLocal.RestaurarUltimoBackup()` (preserva o arquivo ruim como `.corrompido-*`) |
-| Integridade | `PRAGMA integrity_check` ao abrir; falha dispara fluxo de restauração |
+| Backup | Cópia do `.db` (API de backup do SQLite) ao abrir o app (se o arquivo mudou desde o último backup) e antes de salvar, incluir ou excluir preços e criar ano; manter os 60 últimos (implementado). Restauração: `BancoLocal.RestaurarUltimoBackup()` (preserva o arquivo ruim como `.corrompido-*`) |
+| Integridade | `PRAGMA integrity_check` ao abrir; resultado diferente de `ok` ou erro `CORRUPT`/`NOTADB` dispara o fluxo de restauração; outros erros (arquivo travado, sem permissão) não |
 
 ## 8. Alternativa: JSON
 

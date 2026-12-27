@@ -388,14 +388,61 @@ public class BancoLocalESeedTests : IDisposable
     }
 
     [Fact]
-    public void Backup_mantem_apenas_os_10_ultimos()
+    public void Arquivo_sem_acesso_nao_e_tratado_como_corrompido()
+    {
+        string pasta = Path.Combine(Path.GetTempPath(), "calc-desc-" + Guid.NewGuid().ToString("N"));
+        string caminho = Path.Combine(pasta, "dados.db");
+        try
+        {
+            using var b = new BancoLocal(caminho);
+            b.Inicializar(2026);
+            SqliteConnection.ClearAllPools();
+            using (new FileStream(caminho, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Assert.Throws<SqliteException>(() => b.Inicializar(2026));
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(pasta, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Abrir_sem_mudanca_no_arquivo_nao_gasta_um_backup()
+    {
+        string pasta = Path.Combine(Path.GetTempPath(), "calc-desc-" + Guid.NewGuid().ToString("N"));
+        string caminho = Path.Combine(pasta, "dados.db");
+        try
+        {
+            using var b = new BancoLocal(caminho);
+            b.Inicializar(2026);
+            b.Inicializar(2026);
+            string primeiro = Assert.Single(b.ListarBackups());
+
+            File.SetLastWriteTimeUtc(caminho, File.GetLastWriteTimeUtc(primeiro).AddMinutes(-1));
+            b.Inicializar(2026);
+            Assert.Single(b.ListarBackups());
+
+            File.SetLastWriteTimeUtc(caminho, File.GetLastWriteTimeUtc(primeiro).AddMinutes(1));
+            b.Inicializar(2026);
+            Assert.Equal(2, b.ListarBackups().Count);
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(pasta, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Backup_mantem_apenas_os_ultimos()
     {
         string pasta = Path.Combine(Path.GetTempPath(), "calc-desc-" + Guid.NewGuid().ToString("N"));
         try
         {
             using var b = new BancoLocal(Path.Combine(pasta, "dados.db"));
             b.Inicializar(2026);
-            for (int i = 0; i < 14; i++) b.FazerBackup();
+            for (int i = 0; i < BancoLocal.BackupsMantidos + 4; i++) b.FazerBackup();
             Assert.Equal(BancoLocal.BackupsMantidos, b.ListarBackups().Count);
         }
         finally

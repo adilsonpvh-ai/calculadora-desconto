@@ -270,6 +270,10 @@ public sealed class EdicaoPrecosViewModel : ObservableObject
 
     private bool PodeSalvar() => TudoValido && TemAlteracao;
 
+    /// <summary>Chamado ao fechar a janela: pede confirmação se há edição não salva.</summary>
+    public bool PodeFechar() => !TemAlteracao || _dialogo.Confirmar(
+        "Editar preços", "Há alterações não salvas. Descartá-las e fechar?");
+
     private void Atualizar()
     {
         Mensagem = !Series.All(s => s.Erro is null) || (EhInternato && Acomodacoes.Any(a => !a.Valor.Valido))
@@ -306,6 +310,7 @@ public sealed class EdicaoPrecosViewModel : ObservableObject
         }
 
         Salvou = true;
+        CarregarGrade(); // zera o "alterado": fechar depois de salvar não pergunta nada
         SolicitouFechar?.Invoke(this, EventArgs.Empty);
     }
 

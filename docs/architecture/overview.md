@@ -38,7 +38,7 @@ flowchart TB
 | UI | `CalculadoraDesconto.App` (`net8.0-windows`, WPF) | Telas, bindings, temas, formatação pt-BR, comandos | Conter fórmulas ou SQL |
 | Domínio | `CalculadoraDesconto.Core` (`net8.0`) | Regras RN-01…RN-16, `DescontoCalculator`, entidades, interfaces, parser/formatador pt-BR e gerador de CSV (puros) | Referenciar UI, SQLite ou `System.IO` |
 | Dados | `CalculadoraDesconto.Data` (`net8.0`) | Repositórios, migrações, seed, backup | Conter regras de desconto |
-| Testes | `CalculadoraDesconto.Tests` (xUnit) | Paridade com a planilha, repositórios em memória | — |
+| Testes | `CalculadoraDesconto.Tests` (xUnit) | Paridade com a planilha, repositórios em memória, ViewModels (`net8.0-windows`, referencia o App) | — |
 
 ## 3. Estrutura de pastas
 
@@ -101,7 +101,7 @@ calculadora-desconto/
 
 | Componente | Onde roda | Ambientes | Dados e estado | Como chega lá | Logs, métricas e alertas |
 |---|---|---|---|---|---|
-| App WPF | Máquina do usuário (Windows 10/11 x64, `C:\calculadora`) | Só a instalação do usuário | `%LOCALAPPDATA%\CalculadoraDesconto\dados.db` e `backup\` | Tag `vX.Y.Z` → `release.yml` → GitHub Releases → instalador | Nenhum: o app não grava log nem envia métricas |
+| App WPF | Máquina do usuário (Windows 10/11 x64, `C:\calculadora`) | Só a instalação do usuário | `%LOCALAPPDATA%\CalculadoraDesconto\dados.db` e `backup\` | Tag `vX.Y.Z` → `release.yml` → GitHub Releases → instalador | `erros.log` local, só para erros inesperados; sem métricas nem alertas |
 
 ## 7. Qualidades arquiteturais
 

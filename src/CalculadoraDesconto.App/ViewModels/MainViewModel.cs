@@ -27,7 +27,6 @@ public sealed class MainViewModel : ObservableObject
     private readonly IPrecosRepository _precos;
     private readonly ISimulacaoRepository _historico;
     private readonly IParametroRepository _parametros;
-    private readonly IDialogoService _dialogo;
     private readonly INavegacao _navegacao;
     private readonly TemaService _tema;
 
@@ -59,14 +58,12 @@ public sealed class MainViewModel : ObservableObject
         IPrecosRepository precos,
         ISimulacaoRepository historico,
         IParametroRepository parametros,
-        IDialogoService dialogo,
         INavegacao navegacao,
         TemaService tema)
     {
         _precos = precos;
         _historico = historico;
         _parametros = parametros;
-        _dialogo = dialogo;
         _navegacao = navegacao;
         _tema = tema;
 
@@ -275,7 +272,7 @@ public sealed class MainViewModel : ObservableObject
         {
             Modalidade.Internato => _serieSelecionada!.EducInternato ?? 0m,
             Modalidade.Escola => _serieSelecionada!.EducExternato ?? 0m,
-            _ => throw new InvalidOperationException(RotulosModalidade.NaoTratada(_modalidade)),
+            _ => throw new InvalidOperationException($"Modalidade não tratada: {_modalidade}."),
         };
         decimal acomodacao = _modalidade == Modalidade.Internato ? _acomodacaoSelecionada!.Valor : 0m;
         var entrada = new EntradaSimulacao(_modalidade, educacional, acomodacao, _bolsaSelecionada!.Percentual, acordo);

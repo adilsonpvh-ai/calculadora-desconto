@@ -12,7 +12,7 @@ public sealed class BancoLocal : IDisposable
 {
     public const string NomePasta = "CalculadoraDesconto";
     public const string NomeArquivo = "dados.db";
-    public const int BackupsMantidos = 10;
+    public const int BackupsMantidos = 60;
 
     private readonly string _connectionString;
     private SqliteConnection? _sentinela; // mantém um banco em memória vivo
@@ -79,7 +79,7 @@ public sealed class BancoLocal : IDisposable
             if (File.Exists(CaminhoArquivo) && new FileInfo(CaminhoArquivo).Length > 0)
             {
                 VerificarIntegridade();
-                FazerBackup();
+                if (MudouDesdeUltimoBackup()) FazerBackup();
             }
         }
 
@@ -98,13 +98,14 @@ public sealed class BancoLocal : IDisposable
             if (!string.Equals(resultado, "ok", StringComparison.OrdinalIgnoreCase))
                 throw new BancoCorrompidoException(CaminhoArquivo!, resultado);
         }
-        catch (SqliteException ex)
+        // Só CORRUPT (11) e NOTADB (26): arquivo travado ou sem permissão não é corrupção.
+        catch (SqliteException ex) when (ex.SqliteErrorCode is 11 or 26)
         {
             throw new BancoCorrompidoException(CaminhoArquivo!, ex.Message, ex);
         }
     }
 
-    /// <summary>Copia o banco para backup\dados-AAAAMMDD-HHmmss.db e mantém os 10 últimos. Retorna o caminho ou null (memória/inexistente).</summary>
+    /// <summary>Copia o banco para backup\dados-AAAAMMDD-HHmmss.db e mantém os últimos <see cref="BackupsMantidos"/>. Retorna o caminho ou null (memória/inexistente).</summary>
     public string? FazerBackup()
     {
         if (CaminhoArquivo is null || !File.Exists(CaminhoArquivo)) return null;
@@ -128,6 +129,11 @@ public sealed class BancoLocal : IDisposable
             File.Delete(antigo);
         return destino;
     }
+
+    /// <summary>Sem isto, cada abertura gastaria uma vaga com cópia igual e empurraria as antigas para fora.</summary>
+    private bool MudouDesdeUltimoBackup() =>
+        ListarBackups().FirstOrDefault() is not string ultimo
+        || File.GetLastWriteTimeUtc(CaminhoArquivo!) >= File.GetLastWriteTimeUtc(ultimo);
 
     /// <summary>Backups existentes, do mais novo para o mais antigo.</summary>
     public IReadOnlyList<string> ListarBackups() =>

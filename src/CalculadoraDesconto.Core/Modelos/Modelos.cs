@@ -20,7 +20,7 @@ public sealed record Serie(
     {
         Modalidade.Internato => EducInternato.HasValue,
         Modalidade.Escola => EducExternato.HasValue,
-        _ => throw new ArgumentOutOfRangeException(nameof(modalidade), modalidade, RotulosModalidade.NaoTratada(modalidade)),
+        _ => throw new ArgumentOutOfRangeException(nameof(modalidade), modalidade, null),
     };
 
     public override string ToString() => Nome;

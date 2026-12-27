@@ -10,5 +10,6 @@ public partial class EdicaoPrecosWindow : Window
         InitializeComponent();
         DataContext = viewModel;
         viewModel.SolicitouFechar += (_, _) => DialogResult = true;
+        Closing += (_, e) => e.Cancel = !viewModel.PodeFechar(); // Esc, Cancelar e X
     }
 }

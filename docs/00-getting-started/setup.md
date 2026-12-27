@@ -38,6 +38,8 @@ dotnet sln add (Get-ChildItem -Recurse -Filter *.csproj).FullName
 dotnet add src/CalculadoraDesconto.Data reference src/CalculadoraDesconto.Core
 dotnet add src/CalculadoraDesconto.App   reference src/CalculadoraDesconto.Core src/CalculadoraDesconto.Data
 dotnet add tests/CalculadoraDesconto.Tests reference src/CalculadoraDesconto.Core src/CalculadoraDesconto.Data
+# Os testes também referenciam o App: troque o TargetFramework deles para net8.0-windows e rode
+dotnet add tests/CalculadoraDesconto.Tests reference src/CalculadoraDesconto.App
 
 dotnet add src/CalculadoraDesconto.Data package Microsoft.Data.Sqlite
 dotnet add src/CalculadoraDesconto.App   package CommunityToolkit.Mvvm   # opcional
@@ -87,7 +89,7 @@ Se o Inno Setup estiver só no perfil do usuário, o compilador fica em `%LOCALA
 |---|---|
 | Banco | `%LOCALAPPDATA%\CalculadoraDesconto\dados.db` |
 | Backups | `%LOCALAPPDATA%\CalculadoraDesconto\backup\` |
-| Log | O app não grava log |
+| Log | `%LOCALAPPDATA%\CalculadoraDesconto\erros.log`: só erros inesperados (tipo e pilha, sem mensagem) |
 | Exportações CSV | Pasta escolhida pelo usuário |
 
 Abrir a pasta: `explorer "$env:LOCALAPPDATA\CalculadoraDesconto"`. Para "zerar" o app, feche-o e apague `dados.db` (um novo será criado com o seed).

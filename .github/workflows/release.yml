@@ -32,7 +32,8 @@ jobs:
           dotnet restore
           dotnet test -c Release
           dotnet publish src/CalculadoraDesconto.App -c Release -r win-x64 --self-contained `
-            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist `
+            -p:Version=${{ steps.ver.outputs.version }}
 
       - name: Compilar o instalador
         shell: pwsh
@@ -49,7 +50,7 @@ jobs:
           APP_VERSION: ${{ steps.ver.outputs.version }}
 
       - name: Publicar a release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           name: ${{ steps.ver.outputs.version }}
           body: |

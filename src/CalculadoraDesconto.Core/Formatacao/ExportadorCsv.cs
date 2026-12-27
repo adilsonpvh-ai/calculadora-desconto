@@ -22,9 +22,9 @@ public static class ExportadorCsv
             {
                 FormatadorPtBr.DataHora(s.DataHora),
                 RotulosModalidade.De(s.Modalidade),
-                s.Serie,
+                Texto(s.Serie),
                 FormatadorPtBr.PercentualInteiro(s.Bolsa),
-                s.Acomodacao,
+                Texto(s.Acomodacao),
                 FormatadorPtBr.Decimal2(s.ValorEducacional),
                 FormatadorPtBr.Decimal2(s.ValorTabela),
                 FormatadorPtBr.Decimal2(s.ValorAcordo),
@@ -43,6 +43,10 @@ public static class ExportadorCsv
         StatusDesconto.Positivo => "Inválido (positivo)",
         _ => status.ToString(),
     };
+
+    // O Excel executa como fórmula o que começa com = + - @; o apóstrofo força texto. Só nos campos digitados pelo usuário.
+    private static string Texto(string valor) =>
+        valor.Length > 0 && "=+-@".Contains(valor[0]) ? "'" + valor : valor;
 
     private static string Escapar(string campo) =>
         campo.IndexOfAny(new[] { ';', '"', '\r', '\n' }) >= 0 ? "\"" + campo.Replace("\"", "\"\"") + "\"" : campo;

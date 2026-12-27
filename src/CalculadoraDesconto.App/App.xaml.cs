@@ -22,7 +22,8 @@ public partial class App : Application
 
         DispatcherUnhandledException += (_, args) =>
         {
-            // Mensagem genérica, sem dados do usuário (SECURITY A-08).
+            // Mensagem genérica e log sem dados do usuário (SECURITY A-08).
+            RegistroErros.Gravar(args.Exception, BancoLocal.PastaPadrao);
             MessageBox.Show("Ocorreu um erro inesperado. Feche e abra o programa novamente.\n\n" + args.Exception.GetType().Name,
                 "Calculadora de Desconto", MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
@@ -46,7 +47,7 @@ public partial class App : Application
 
             tema.Aplicar(parametros.Obter(Parametros.Tema));
 
-            var viewModel = new MainViewModel(precos, simulacoes, parametros, dialogo, navegacao, tema);
+            var viewModel = new MainViewModel(precos, simulacoes, parametros, navegacao, tema);
             var janela = new MainWindow(viewModel);
             MainWindow = janela;
             janela.Show();

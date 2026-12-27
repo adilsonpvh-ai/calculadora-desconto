@@ -103,6 +103,21 @@ public class FormatacaoTests
         Assert.Equal(0.5m, Conversao.BpParaFracao(5000));
     }
 
+    [Theory]
+    [InlineData("=1+1", "'=1+1")]
+    [InlineData("+cmd", "'+cmd")]
+    [InlineData("-2", "'-2")]
+    [InlineData("@a", "'@a")]
+    [InlineData("1º Ano", "1º Ano")]
+    public void ExportadorCsv_nao_deixa_texto_virar_formula(string nome, string esperado)
+    {
+        var s = new Simulacao(1, new DateTime(2026, 1, 2), 2026, Modalidade.Internato, nome, 0m, "—",
+            100m, 200m, 300m, 250m, -0.25m, StatusDesconto.Valido);
+        string[] campos = ExportadorCsv.Gerar(new[] { s }).Split("\r\n")[1].Split(';');
+        Assert.Equal(esperado, campos[2]);
+        Assert.StartsWith("-", campos[8]); // desconto negativo continua número
+    }
+
     [Fact]
     public void ExportadorCsv_gera_cabecalho_ponto_e_virgula_e_virgula_decimal()
     {

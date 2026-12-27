@@ -257,7 +257,7 @@ public sealed class PrecosRepository : IPrecosRepository
                         """;
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(modalidade), modalidade, RotulosModalidade.NaoTratada(modalidade));
+                    throw new ArgumentOutOfRangeException(nameof(modalidade), modalidade, null);
             }
             if (cmd.ExecuteNonQuery() != 1)
                 throw new InvalidOperationException("Série não encontrada neste modo.");
@@ -314,7 +314,7 @@ public sealed class PrecosRepository : IPrecosRepository
             {
                 Modalidade.Internato => temInternato,
                 Modalidade.Escola => temEscola,
-                _ => throw new ArgumentOutOfRangeException(nameof(modalidade), modalidade, RotulosModalidade.NaoTratada(modalidade)),
+                _ => throw new ArgumentOutOfRangeException(nameof(modalidade), modalidade, null),
             };
             if (jaNoModo)
                 throw new ArgumentException($"Já existe a série {nome} no modo {RotulosModalidade.De(modalidade)}.");
@@ -371,7 +371,7 @@ public sealed class PrecosRepository : IPrecosRepository
             }
             else
             {
-                throw new ArgumentOutOfRangeException(nameof(modalidade), modalidade, RotulosModalidade.NaoTratada(modalidade));
+                throw new ArgumentOutOfRangeException(nameof(modalidade), modalidade, null);
             }
             long novoId = Convert.ToInt64(inserir.ExecuteScalar(), CultureInfo.InvariantCulture);
             transacao.Commit();

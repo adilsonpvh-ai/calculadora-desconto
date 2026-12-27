@@ -94,6 +94,8 @@ public sealed record ResultadoSimulacao(decimal ValorTabela, decimal DescontoFra
 | Bolsa fora de 0–1, acordo ≤ 0, acomodação ≤ 0 ou educ < 0 (Internato), mensalidade ≤ 0 (Escola) | `ArgumentOutOfRangeException` no domínio; UI mostra erro genérico |
 | Banco ausente | Cria e aplica seed na 1ª execução |
 | Banco corrompido | Oferece restaurar último backup ou recriar com seed (nunca apaga sem confirmar) |
+| Banco travado ou sem permissão | Avisa que não foi possível iniciar e não mexe no arquivo |
+| Erro inesperado na tela | Mensagem genérica; tipo e pilha vão para `erros.log` na pasta de dados (sem a mensagem do erro) |
 | Falha ao gravar histórico | Cálculo continua funcionando; aviso não bloqueante |
 
 ## 7. Performance
