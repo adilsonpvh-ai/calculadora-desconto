@@ -56,7 +56,7 @@ SQL sempre parametrizado; nenhuma string de usuário vai para comandos do sistem
 
 | Item | Proposta |
 |---|---|
-| Automático | Cópia do `dados.db` ao abrir e antes de migrar/editar preços; manter 10 |
+| Automático | Cópia do `dados.db` ao abrir (se o arquivo mudou) e antes de migrar/editar preços; manter 60 |
 | Manual | Botão "Fazer backup agora" e "Restaurar" |
 | Local | `backup\` na mesma pasta; orientar cópia periódica para outro disco |
 | Teste | Restauração testada a cada release (QUALITY §6) |

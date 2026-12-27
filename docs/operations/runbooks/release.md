@@ -25,4 +25,5 @@ Quando usar: publicar uma versão nova do instalador, ou tirar de circulação u
 O que o rollback **não** reverte:
 - O banco `%LOCALAPPDATA%\CalculadoraDesconto\dados.db` continua na versão de schema mais nova.
 - Voltar para a **1.0.0** depois de abrir uma 1.1.x: o `INSERT` do histórico da 1.0.0 não grava `modalidade`, que é obrigatória no schema 2. Pela leitura do código, salvar no histórico falha. Não testado.
-- Os backups em `backup\` são só os 10 últimos (um a cada abertura e antes de editar preços), então a cópia anterior à migração pode já ter sido descartada.
+- Os backups em `backup\` são só os 60 últimos (um a cada abertura com o arquivo alterado e antes de editar preços), então a cópia anterior à migração pode já ter sido descartada.
+- Voltar para a **1.1.1 ou anterior** corta os backups para os 10 mais novos. Copie a pasta `backup\` antes.

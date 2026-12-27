@@ -1,17 +1,15 @@
 # Handoff · Calculadora de Desconto
-> Atualizado em 2026-12-27 por Claude Code · Branch: main · Último commit: 955fa37
+> Atualizado em 2026-12-27 por Claude Code · Branch: main · Último commit: a3a4f8a
 
 ## Estado
-- Docs alinhados à 1.1.1 e no layout por área, na `main` local, ainda sem push.
-- Correções da auditoria (10 itens) aplicadas e **sem commit**; 111 testes passam localmente. Versão continua 1.1.1.
+- Docs no layout por área e correções da auditoria (10 itens) na `main`, já em `origin/main`. Versão continua 1.1.1.
+- 111 testes passaram localmente sobre o código de `a3a4f8a`. Não houve CI: os workflows `build` e `release` estão desativados no GitHub.
 
 ## Próximo passo
-1. Revisar (`git diff`) e decidir sobre o commit.
-2. Depois, decidir sobre o push; ele dispara o `build.yml`.
+1. Decidir sobre o push do commit local dos docs.
 
 ## Bloqueios e decisões abertas
-- Commit e push dependem de aprovação.
-- [N] desatualizados, aguardando ok: `operations/security.md` §4 e `operations/runbooks/release.md` ainda dizem que ficam 10 backups (agora são 60).
+- Com o `release` desativado, uma tag `v*` não gera o instalador.
 - T-014 (conferência no Excel), T-038 (assinatura) e T-041 (Windows limpo) em [tasks.md](tasks.md).
 
 ## Como conferir
