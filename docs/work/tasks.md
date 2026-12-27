@@ -1,3 +1,5 @@
+> Fonte: este arquivo.
+
 # TASKS — Backlog
 
 > Prioridade: **A** alta, **M** média, **B** baixa. Estimativa (Decisão proposta, relativa, 1 dev): **P** ≈ até 2 h · **M** ≈ meio dia · **G** ≈ 1 dia. Dependências por ID. Fases em [PLAN](plano.md); regras em [RULES](../product/rules.md); casos TC em [QUALITY](../operations/quality.md).
@@ -65,6 +67,9 @@
 - [ ] **T-044** (M, M) Botões "Fazer backup agora" e "Restaurar" (SECURITY §4). Hoje o backup é só automático e a restauração só aparece com banco corrompido.
 - [ ] **T-045** (B, P) Mostrar a versão em "Sobre" (SECURITY §7).
 - [ ] **T-046** (M, P) A confirmação de "Excluir série" deve avisar que a exclusão grava na hora e que Cancelar não desfaz.
+- [ ] **T-047** (B, P) `build.yml` roda também em push só de documentação. Filtrar `docs/**` e `*.md` (`paths-ignore`).
+- [ ] **T-048** (B, P) Refazer `docs/imagens/calculadora.png`: falta o campo Modo e os valores (R$ 2.480,00 / −15,05%) diferem do exemplo dos docs.
+- [ ] **T-049** (B, M) Criar `product/design.md` (telas, estados, acessibilidade). Hoje está em `product/design-system.md` §6–7 e `architecture/fluxos.md` §6.
 
 ## Status do código-base (27/10/2026)
 

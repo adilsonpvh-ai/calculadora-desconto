@@ -97,6 +97,12 @@ calculadora-desconto/
 | Atualização | Substituir o `.exe`; migrações do banco rodam sozinhas |
 | Instalador | Inno Setup (`installer/`); assinatura de código pendente (T-038) |
 
+## Onde roda
+
+| Componente | Onde roda | Ambientes | Dados e estado | Como chega lá | Logs, métricas e alertas |
+|---|---|---|---|---|---|
+| App WPF | Máquina do usuário (Windows 10/11 x64, `C:\calculadora`) | Só a instalação do usuário | `%LOCALAPPDATA%\CalculadoraDesconto\dados.db` e `backup\` | Tag `vX.Y.Z` → `release.yml` → GitHub Releases → instalador | Nenhum: o app não grava log nem envia métricas |
+
 ## 7. Qualidades arquiteturais
 
 | Atributo | Como é atendido |

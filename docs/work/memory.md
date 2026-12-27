@@ -7,7 +7,7 @@
 - **O que é:** um `.exe` Windows, offline, sem Excel, que substitui a planilha de cálculo de desconto escolar (aba "Calculadora VIP 2" + aba "Dados").
 - **Quem pediu:** Adilson Barbosa Lacerda Lima.
 - **Armazenamento:** só valores, local (SQLite proposto): tabelas de preços e, opcionalmente, histórico de simulações.
-- **Estado em 27/12/2026:** versão 1.1.1 publicada em 03/11/2026, com os modos Internato e Escola; 100 testes verdes no CI. Pendem a conferência no Excel (T-014), a assinatura (T-038, sem certificado), o teste em Windows 10 e 11 limpos (T-041) e T-043 a T-046 (achados da auditoria de docs).
+- **Estado em 27/12/2026:** versão 1.1.1 publicada em 03/11/2026, com os modos Internato e Escola; 100 testes verdes no CI. Pendem a conferência no Excel (T-014), a assinatura (T-038, sem certificado), o teste em Windows 10 e 11 limpos (T-041) e T-043 a T-049 (achados da auditoria de docs).
 
 ## 2. Fórmulas (fonte da verdade: planilha)
 
@@ -96,3 +96,7 @@ Ver log completo na §7. Stack C# .NET 8 + WPF; SQLite em `%LOCALAPPDATA%\Calcul
 2. Pergunta respondida → mover para §7 e remover da §6; atualizar RULES, TRD e TASKS.
 3. Nova armadilha descoberta → adicionar em "Armadilhas vigentes".
 4. Nunca registrar dados pessoais de alunos neste arquivo.
+
+## Diário
+
+- 2026-12-27 [docs] Auditoria contra o código da 1.1.1 e migração para o layout por área (ADR 0001). Pendências em T-043 a T-049.

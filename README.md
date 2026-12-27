@@ -35,6 +35,8 @@ Dois modos, escolhidos na tela:
 | `docs/` | Documentação do projeto; comece pelo [INDEX](docs/INDEX.md) |
 | `tools/verifica_casos.py` | Confere os casos de teste com aritmética `decimal` exata |
 
+Documentação: [docs/INDEX.md](docs/INDEX.md).
+
 ## Rodar e testar
 
 ```powershell
@@ -59,4 +61,4 @@ Saída: `dist\CalculadoraDesconto.exe` (não exige .NET instalado). O workflow `
 
 ## Status
 
-Versão 1.1.1 (instalador em [releases](https://github.com/adilsonpvh-ai/calculadora-desconto/releases)). 100 testes verdes no CI em 03/11/2026. Pendências: conferência no Excel, assinatura, teste em Windows limpo e T-043 a T-046 (`docs/work/tasks.md`).
+Versão 1.1.1 (instalador em [releases](https://github.com/adilsonpvh-ai/calculadora-desconto/releases)). 100 testes verdes no CI em 03/11/2026. Pendências: conferência no Excel, assinatura, teste em Windows limpo e T-043 a T-049 (`docs/work/tasks.md`).
