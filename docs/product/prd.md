@@ -1,7 +1,7 @@
 # PRD — Calculadora de Desconto Escolar (Desktop Windows)
 
 > Documento de requisitos do produto. Fatos extraídos da planilha original são tratados como verdade; tudo o que é escolha de projeto está marcado como **Decisão proposta**.
-> Última atualização: 27/12/2026 (D-22: Escola no produto). Documentos relacionados: [TRD](04-TRD.md) · [RULES](03-RULES.md) · [TASKS](11-TASKS.md) · [MEMORY](01-MEMORY.md).
+> Última atualização: 27/12/2026 (D-22: Escola no produto). Documentos relacionados: [TRD](../architecture/trd.md) · [RULES](rules.md) · [TASKS](../work/tasks.md) · [MEMORY](../work/memory.md).
 
 ## 1. Problema
 
@@ -66,7 +66,7 @@ Hoje o cálculo do desconto escolar é feito em uma planilha Excel de 2 abas (**
 | RNF-05 | Localização | pt-BR (vírgula decimal, R$, datas dd/MM/aaaa) |
 | RNF-06 | Acessibilidade | Contraste WCAG AA, uso completo por teclado |
 | RNF-07 | Compatibilidade | Windows 10 e 11, 64 bits |
-| RNF-08 | Paridade com a planilha | 0 divergências nos casos de teste de [QUALITY](12-QUALITY.md) |
+| RNF-08 | Paridade com a planilha | 0 divergências nos casos de teste de [QUALITY](../operations/quality.md) |
 
 ## 6. User stories
 
@@ -80,7 +80,7 @@ Hoje o cálculo do desconto escolar é feito em uma planilha Excel de 2 abas (**
 
 | Métrica | Meta |
 |---|---|
-| Paridade com a planilha nos casos de teste | 100% (TC-01…TC-10 do 12-QUALITY.md; TC-07 e TC-08 seguem a decisão Q-01) |
+| Paridade com a planilha nos casos de teste | 100% (TC-01…TC-10 do quality.md; TC-07 e TC-08 seguem a decisão Q-01) |
 | Tempo para fazer uma simulação | Menor do que na planilha (abrir Excel + preencher) — medir informalmente com o usuário |
 | Dependência do Excel | Zero |
 | Erros de fórmula por edição acidental | Zero (fórmulas não são editáveis pelo usuário) |
@@ -114,7 +114,7 @@ Nenhuma.
 
 ## 10. Anexo — análise da planilha
 
-**Aba "Dados"**: mensalidade por série (Internato: Educ. e Pens.; Externato), bolsa (0, 0,5, 1) e acomodação (Básico 1726, VIP 1 1984, VIP 2 2242). Valores completos em [06-DATABASE.md](06-DATABASE.md).
+**Aba "Dados"**: mensalidade por série (Internato: Educ. e Pens.; Externato), bolsa (0, 0,5, 1) e acomodação (Básico 1726, VIP 1 1984, VIP 2 2242). Valores completos em [banco-de-dados.md](../architecture/banco-de-dados.md).
 
 **Aba "Calculadora VIP 2"**: entradas Série, Bolsa, Acomodação, Valor Acordo; saídas G9, G11 e H11. Exemplo: 5º, bolsa 0, Básico, acordo 2179,02 → tabela 2206 → desconto −1,56%.
 

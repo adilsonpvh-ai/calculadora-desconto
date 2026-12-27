@@ -1,7 +1,7 @@
 # DATABASE — Armazenamento local (SQLite)
 
 > Esquema simples, só para guardar valores. **Decisão proposta:** SQLite em arquivo único, sem servidor. Alternativa mais simples: um `dados.json` (ver §8). Valores de seed vêm da aba "Dados" da planilha.
-> Ver: [TRD](04-TRD.md) · [ARCHITECTURE](05-ARCHITECTURE.md) · [SECURITY](13-SECURITY.md).
+> Ver: [TRD](trd.md) · [ARCHITECTURE](overview.md) · [SECURITY](../operations/security.md).
 
 ## 1. Localização e convenções
 

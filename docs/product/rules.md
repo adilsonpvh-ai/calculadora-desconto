@@ -1,6 +1,6 @@
 # RULES — Regras de negócio e de código
 
-> Parte 1: regras de negócio (RN). Cada regra indica a origem: **Planilha** (fato) ou **Decisão proposta**. Parte 2: convenções de código (CD). Ver [TRD](04-TRD.md) e [QUALITY](12-QUALITY.md).
+> Parte 1: regras de negócio (RN). Cada regra indica a origem: **Planilha** (fato) ou **Decisão proposta**. Parte 2: convenções de código (CD). Ver [TRD](../architecture/trd.md) e [QUALITY](../operations/quality.md).
 
 # Parte 1 — Regras de negócio
 

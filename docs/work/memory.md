@@ -40,7 +40,7 @@ Exemplo da Escola: mensalidade 450, bolsa 0%, acordo 400 → tabela 450 → −1
 | Internato / Escola | Dois modos da calculadora. Internato usa acomodação no denominador. Escola usa a mensalidade (coluna Externato) e não tem acomodação (D-22; substitui o "fora do escopo" de Q-02) |
 | ano letivo | Não existe na planilha; campo proposto para versionar preços |
 
-## 4. Armadilhas conhecidas
+## Armadilhas vigentes
 
 | # | Armadilha | Consequência |
 |---|---|---|
@@ -94,5 +94,5 @@ Ver log completo na §7. Stack C# .NET 8 + WPF; SQLite em `%LOCALAPPDATA%\Calcul
 
 1. Nova decisão → adicionar linha na §7 com data real (dd/MM/aaaa) e tipo.
 2. Pergunta respondida → mover para §7 e remover da §6; atualizar RULES, TRD e TASKS.
-3. Nova armadilha descoberta → adicionar na §4.
+3. Nova armadilha descoberta → adicionar em "Armadilhas vigentes".
 4. Nunca registrar dados pessoais de alunos neste arquivo.

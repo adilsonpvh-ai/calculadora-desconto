@@ -1,6 +1,6 @@
 # TASKS — Backlog
 
-> Prioridade: **A** alta, **M** média, **B** baixa. Estimativa (Decisão proposta, relativa, 1 dev): **P** ≈ até 2 h · **M** ≈ meio dia · **G** ≈ 1 dia. Dependências por ID. Fases em [PLAN](10-PLAN.md); regras em [RULES](03-RULES.md); casos TC em [QUALITY](12-QUALITY.md).
+> Prioridade: **A** alta, **M** média, **B** baixa. Estimativa (Decisão proposta, relativa, 1 dev): **P** ≈ até 2 h · **M** ≈ meio dia · **G** ≈ 1 dia. Dependências por ID. Fases em [PLAN](plano.md); regras em [RULES](../product/rules.md); casos TC em [QUALITY](../operations/quality.md).
 
 ## Fase 0 — Decisões pendentes com o usuário
 

@@ -1,6 +1,6 @@
 # PLAN — Plano em fases
 
-> Fases e prazos são **Decisão proposta**. Durações são **estimativas relativas** para 1 desenvolvedor, sem datas de calendário (nenhuma data foi definida pelo usuário). Detalhe das tarefas em [11-TASKS.md](11-TASKS.md).
+> Fases e prazos são **Decisão proposta**. Durações são **estimativas relativas** para 1 desenvolvedor, sem datas de calendário (nenhuma data foi definida pelo usuário). Detalhe das tarefas em [tasks.md](tasks.md).
 
 ## 1. Visão geral
 
@@ -25,7 +25,7 @@ Total estimado: 14–22 dias úteis de trabalho efetivo. As faixas não incluem 
 ## 2. Fase 0 — Decisões
 
 - **Objetivo:** remover dúvidas que mudam regra ou modelo.
-- **Entregas:** respostas registradas em [01-MEMORY.md](01-MEMORY.md) §7 e [03-RULES.md](03-RULES.md).
+- **Entregas:** respostas registradas em [memory.md](memory.md) §7 e [rules.md](../product/rules.md).
 - **Prioridade:** Q-01…Q-10 **resolvidas em 27/10/2026** (ver MEMORY §7).
 - **Saída:** se o usuário não responder, seguir com as Decisões propostas e sinalizar nos documentos.
 
@@ -35,7 +35,7 @@ Total estimado: 14–22 dias úteis de trabalho efetivo. As faixas não incluem 
 |---|---|
 | M1.1 Solução criada | `dotnet build` e `dotnet test` verdes |
 | M1.2 `DescontoCalculator` | TC-01…TC-10 passando (feito no Linux em 27/10/2026) |
-| M1.3 Tela principal | Wireframe do [DESIGN-SYSTEM](08-DESIGN-SYSTEM.md) implementado, tema claro/escuro |
+| M1.3 Tela principal | Wireframe do [DESIGN-SYSTEM](../product/design-system.md) implementado, tema claro/escuro |
 | M1.4 `.exe` único | Executa em Windows sem .NET e sem Excel |
 
 Neste ponto os preços ainda ficam em um arquivo de seed embutido (somente leitura).
@@ -66,7 +66,7 @@ Neste ponto os preços ainda ficam em um arquivo de seed embutido (somente leitu
 | M4.2 Instalador (opcional) | Instala e desinstala sem apagar `dados.db` sem confirmação |
 | M4.3 Assinatura de código | SmartScreen sem alerta crítico (reputação pode levar tempo) |
 | M4.4 SBOM e vulnerabilidades | `dotnet list package --vulnerable` sem pendências altas |
-| M4.5 Teste em máquina limpa | Win10 e Win11 conforme checklist de [QUALITY](12-QUALITY.md) |
+| M4.5 Teste em máquina limpa | Win10 e Win11 conforme checklist de [QUALITY](../operations/quality.md) |
 
 ## 7. Riscos
 
@@ -83,6 +83,6 @@ Neste ponto os preços ainda ficam em um arquivo de seed embutido (somente leitu
 
 ## 8. Critérios de avanço entre fases
 
-1. Todas as tarefas da fase concluídas ou explicitamente adiadas em 11-TASKS.md.
-2. Definição de pronto de [QUALITY](12-QUALITY.md) atendida.
+1. Todas as tarefas da fase concluídas ou explicitamente adiadas em tasks.md.
+2. Definição de pronto de [QUALITY](../operations/quality.md) atendida.
 3. Documentos atualizados (MEMORY, RULES, TRD, DATABASE quando afetados).

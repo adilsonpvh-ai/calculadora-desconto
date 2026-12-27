@@ -1,6 +1,6 @@
 # SECURITY — Segurança de um app local e offline
 
-> Modelo de ameaças simples. Tudo aqui é **Decisão proposta**; o produto não possui rede, servidor nem contas (requisito do usuário). Ver [DATABASE](06-DATABASE.md), [ARCHITECTURE](05-ARCHITECTURE.md) e [QUALITY](12-QUALITY.md).
+> Modelo de ameaças simples. Tudo aqui é **Decisão proposta**; o produto não possui rede, servidor nem contas (requisito do usuário). Ver [DATABASE](../architecture/banco-de-dados.md), [ARCHITECTURE](../architecture/overview.md) e [QUALITY](quality.md).
 
 ## 1. Ativos e premissas
 

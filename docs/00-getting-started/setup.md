@@ -1,6 +1,6 @@
 # SETUP — Ambiente, build e publicação
 
-> Comandos e ferramentas são **Decisão proposta** (stack em [TRD](04-TRD.md)). Os valores de seed vêm da planilha ([DATABASE](06-DATABASE.md) §5).
+> Comandos e ferramentas são **Decisão proposta** (stack em [TRD](../architecture/trd.md)). Os valores de seed vêm da planilha ([DATABASE](../architecture/banco-de-dados.md) §5).
 
 ## 1. Pré-requisitos
 
@@ -43,7 +43,7 @@ dotnet add src/CalculadoraDesconto.Data package Microsoft.Data.Sqlite
 dotnet add src/CalculadoraDesconto.App   package CommunityToolkit.Mvvm   # opcional
 ```
 
-Estrutura de pastas alvo: [ARCHITECTURE](05-ARCHITECTURE.md) §3. Copie os 14 `.md` para `docs/`.
+Estrutura de pastas alvo: [ARCHITECTURE](../architecture/overview.md) §3. Copie a pasta `docs/`.
 
 ## 3. Restaurar, compilar, rodar e testar
 
@@ -119,4 +119,4 @@ Abrir a pasta: `explorer "$env:LOCALAPPDATA\CalculadoraDesconto"`. Para "zerar" 
 | `dotnet new wpf` não existe | SDK sem workload desktop ou não está no Windows | Instalar .NET 8 SDK no Windows |
 | `.exe` abre e fecha (máquina limpa) | DLL nativa não embutida | Usar `IncludeNativeLibrariesForSelfExtract` |
 | `SQLite Error 14: unable to open database file` | Pasta de dados inexistente | Garantir `Directory.CreateDirectory` antes de abrir |
-| Vírgula vira ponto | Cultura não fixada | Ver CD-07 em [RULES](03-RULES.md) |
+| Vírgula vira ponto | Cultura não fixada | Ver CD-07 em [RULES](../product/rules.md) |

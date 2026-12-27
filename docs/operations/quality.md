@@ -1,6 +1,6 @@
 # QUALITY — Estratégia de qualidade
 
-> Critérios e metas são **Decisão proposta**; os casos numéricos foram calculados com as fórmulas da planilha e conferidos por script Python (`decimal`). Ver [RULES](03-RULES.md) · [TRD](04-TRD.md) · [TASKS](11-TASKS.md).
+> Critérios e metas são **Decisão proposta**; os casos numéricos foram calculados com as fórmulas da planilha e conferidos por script Python (`decimal`). Ver [RULES](../product/rules.md) · [TRD](../architecture/trd.md) · [TASKS](../work/tasks.md).
 
 ## 1. Estratégia de testes
 
@@ -73,7 +73,7 @@ public void Internato_calcula_tabela_desconto_e_status(string educ, string acomo
 - [ ] Sem `double` em valores monetários (busca no código)
 - [ ] Regras alteradas refletidas em RULES, TRD e MEMORY
 - [ ] Sem avisos de compilador novos
-- [ ] Tarefa marcada em 11-TASKS.md
+- [ ] Tarefa marcada em tasks.md
 
 ## 6. Checklist de release
 
@@ -84,7 +84,7 @@ public void Internato_calcula_tabela_desconto_e_status(string educ, string acomo
 | Publish single-file gerado com o comando do SETUP | ☑ `dist\CalculadoraDesconto.exe` |
 | Executado em Windows 10 limpo | ☐ |
 | Executado em Windows 11 limpo | ☐ |
-| 1ª execução cria banco e seed correto (comparar com 06-DATABASE.md §5) | ☑ nesta máquina: 12 séries, ano 2026 |
+| 1ª execução cria banco e seed correto (comparar com banco-de-dados.md §5) | ☑ nesta máquina: 12 séries, ano 2026 |
 | Editar preço, fechar, abrir: valor persiste | ☐ coberto por teste de integração; não repetido na tela |
 | Restaurar backup funciona | ☐ coberto por teste de integração; não repetido na tela |
 | `dotnet list package --vulnerable --include-transitive` sem altas | ☑ |

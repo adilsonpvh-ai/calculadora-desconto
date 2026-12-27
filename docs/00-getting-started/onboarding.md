@@ -8,15 +8,15 @@
 
 | Minuto | Ação |
 |---|---|
-| 0–3 | Leia o resumo e as fórmulas em [01-MEMORY.md](01-MEMORY.md) §1–§2 |
-| 3–6 | Leia o problema e os requisitos em [02-PRD.md](02-PRD.md) §1–§4 |
-| 6–9 | Leia as regras RN-01…RN-16 em [03-RULES.md](03-RULES.md) |
-| 9–12 | Veja a arquitetura em [05-ARCHITECTURE.md](05-ARCHITECTURE.md) e as tabelas em [06-DATABASE.md](06-DATABASE.md) |
-| 12–15 | Rode os testes (ver A.3) e abra os casos TC-01…TC-10 em [12-QUALITY.md](12-QUALITY.md) |
+| 0–3 | Leia o resumo e as fórmulas em [memory.md](../work/memory.md) §1–§2 |
+| 3–6 | Leia o problema e os requisitos em [prd.md](../product/prd.md) §1–§4 |
+| 6–9 | Leia as regras RN-01…RN-16 em [rules.md](../product/rules.md) |
+| 9–12 | Veja a arquitetura em [overview.md](../architecture/overview.md) e as tabelas em [banco-de-dados.md](../architecture/banco-de-dados.md) |
+| 12–15 | Rode os testes (ver A.3) e abra os casos TC-01…TC-10 em [quality.md](../operations/quality.md) |
 
-## A.2 Ordem de leitura dos 14 documentos
+## A.2 O que ler para cada assunto
 
-1. [01-MEMORY.md](01-MEMORY.md) → 2. [02-PRD.md](02-PRD.md) → 3. [03-RULES.md](03-RULES.md) → 4. [04-TRD.md](04-TRD.md) → 5. [05-ARCHITECTURE.md](05-ARCHITECTURE.md) → 6. [06-DATABASE.md](06-DATABASE.md) → 7. [07-FLOW.md](07-FLOW.md) → 8. [08-DESIGN-SYSTEM.md](08-DESIGN-SYSTEM.md) → 9. [09-SETUP.md](09-SETUP.md) → 10. [10-PLAN.md](10-PLAN.md) → 11. [11-TASKS.md](11-TASKS.md) → 12. [12-QUALITY.md](12-QUALITY.md) → 13. [13-SECURITY.md](13-SECURITY.md) → 14. [14-ONBOARDING.md](14-ONBOARDING.md).
+O mapa dos documentos está em [INDEX.md](../INDEX.md).
 
 ## A.3 Rodar o projeto
 
@@ -28,16 +28,16 @@ dotnet test
 dotnet run --project src/CalculadoraDesconto.App
 ```
 
-Pré-requisitos e criação da solução do zero estão em [09-SETUP.md](09-SETUP.md). A solução base já existe (ver "Status do código-base" em [11-TASKS.md](11-TASKS.md)); o App WPF só executa no Windows.
+Pré-requisitos e criação da solução do zero estão em [setup.md](setup.md). A solução base já existe (ver "Status do código-base" em [tasks.md](../work/tasks.md)); o App WPF só executa no Windows.
 
 ## A.4 Primeiro commit
 
 1. Crie uma branch: `git checkout -b feat/t-013-descontocalculator`.
-2. Escolha uma tarefa de [11-TASKS.md](11-TASKS.md) cujas dependências estejam concluídas.
-3. Escreva primeiro o teste com um caso de [12-QUALITY.md](12-QUALITY.md) (TC-01 é o mais simples).
+2. Escolha uma tarefa de [tasks.md](../work/tasks.md) cujas dependências estejam concluídas.
+3. Escreva primeiro o teste com um caso de [quality.md](../operations/quality.md) (TC-01 é o mais simples).
 4. Faça o teste passar e rode `dotnet test`.
 5. Commit no padrão: `feat(dominio): calcula valor de tabela e desconto (T-013)`.
-6. Marque a tarefa em 11-TASKS.md e, se tomou uma decisão, registre em [01-MEMORY.md](01-MEMORY.md) §7.
+6. Marque a tarefa em tasks.md e, se tomou uma decisão, registre em [memory.md](../work/memory.md) §7.
 
 ## A.5 Checklist do primeiro dia
 

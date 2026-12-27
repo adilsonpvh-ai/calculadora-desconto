@@ -1,6 +1,6 @@
 # ARCHITECTURE — Arquitetura do sistema
 
-> Nomes dos projetos no código: `Core` (= Domínio), `Data` (= Dados), `App`, `Tests` (= Testes). Todas as escolhas abaixo são **Decisão proposta**; os fatos de negócio vêm da planilha. Ver [TRD](04-TRD.md) para fórmulas e [DATABASE](06-DATABASE.md) para o esquema.
+> Nomes dos projetos no código: `Core` (= Domínio), `Data` (= Dados), `App`, `Tests` (= Testes). Todas as escolhas abaixo são **Decisão proposta**; os fatos de negócio vêm da planilha. Ver [TRD](trd.md) para fórmulas e [DATABASE](banco-de-dados.md) para o esquema.
 
 ## 1. Visão geral
 
@@ -46,7 +46,7 @@ flowchart TB
 calculadora-desconto/
 ├── CalculadoraDesconto.sln
 ├── Directory.Build.props
-├── docs/                      # os 14 arquivos .md
+├── docs/                      # documentação; mapa em docs/INDEX.md
 ├── tools/verifica_casos.py    # confere TC-01…TC-10 com decimal exato
 ├── .github/workflows/         # build.yml (compila, testa, publica) e release.yml (tag vX.Y.Z)
 ├── installer/                 # CalculadoraDesconto.iss (Inno Setup)
@@ -103,5 +103,5 @@ calculadora-desconto/
 |---|---|
 | Testabilidade | Domínio puro; UI fina |
 | Manutenção | Preços no banco, regras em um único lugar (`DescontoCalculator`) |
-| Segurança | Sem rede, SQL parametrizado, ver [SECURITY](13-SECURITY.md) |
+| Segurança | Sem rede, SQL parametrizado, ver [SECURITY](../operations/security.md) |
 | Portabilidade | Domínio e Dados em `net8.0` puro; só a UI é Windows |

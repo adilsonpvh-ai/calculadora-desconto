@@ -1,7 +1,7 @@
 # TRD — Requisitos Técnicos
 
 > Documento técnico. Fórmulas e valores vêm da planilha; stack, formatos e limites são **Decisão proposta**.
-> Ver também: [ARCHITECTURE](05-ARCHITECTURE.md) · [DATABASE](06-DATABASE.md) · [RULES](03-RULES.md) · [QUALITY](12-QUALITY.md).
+> Ver também: [ARCHITECTURE](overview.md) · [DATABASE](banco-de-dados.md) · [RULES](../product/rules.md) · [QUALITY](../operations/quality.md).
 
 ## 1. Requisitos técnicos
 
@@ -72,7 +72,7 @@ Valores soltos: 2940, 2500, 698, 698; `2940 − 698 = 2242`; `2500 − 698 = 180
 | `Parametro` | chave, valor (ex.: `ano_letivo_ativo`, `tema`) |
 | `Simulacao` | data_hora, ano_letivo, modalidade, serie, bolsa, acomodacao, valor_educ, valor_acomodacao, valor_tabela, valor_acordo, desconto_pct, status, valido |
 
-Valores monetários ficam em **centavos inteiros** no SQLite (`INTEGER`) e viram `decimal` no repositório. DDL completa em [06-DATABASE.md](06-DATABASE.md).
+Valores monetários ficam em **centavos inteiros** no SQLite (`INTEGER`) e viram `decimal` no repositório. DDL completa em [banco-de-dados.md](banco-de-dados.md).
 
 ## 5. Tipos do domínio (resumo)
 
@@ -116,10 +116,10 @@ Cálculo é aritmética de 3 operações; sem requisito além de recalcular a ca
 dotnet publish src/CalculadoraDesconto.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
-`IncludeNativeLibrariesForSelfExtract` é recomendado porque WPF e SQLite usam bibliotecas nativas; validar o resultado em Windows limpo (T-041). Detalhes em [SETUP](09-SETUP.md).
+`IncludeNativeLibrariesForSelfExtract` é recomendado porque WPF e SQLite usam bibliotecas nativas; validar o resultado em Windows limpo (T-041). Detalhes em [SETUP](../00-getting-started/setup.md).
 
 ## 10. Testes
 
-- Unitários do `DescontoCalculator`: casos TC-01 a TC-10 de [QUALITY](12-QUALITY.md) (Internato) e casos da Escola.
+- Unitários do `DescontoCalculator`: casos TC-01 a TC-10 de [QUALITY](../operations/quality.md) (Internato) e casos da Escola.
 - Integração dos repositórios com SQLite em memória (`Data Source=:memory:`).
 - Teste manual de UI com checklist de release.

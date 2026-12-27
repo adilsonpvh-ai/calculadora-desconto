@@ -1,6 +1,6 @@
 # FLOW — Fluxos do sistema
 
-> Diagramas em Mermaid. Regras de negócio vêm da planilha (G9, G11, H11); o fluxo de telas e de primeira execução é **Decisão proposta**. Ver [RULES](03-RULES.md) e [TRD](04-TRD.md).
+> Diagramas em Mermaid. Regras de negócio vêm da planilha (G9, G11, H11); o fluxo de telas e de primeira execução é **Decisão proposta**. Ver [RULES](../product/rules.md) e [TRD](trd.md).
 
 ## 1. Cálculo (fluxo principal)
 

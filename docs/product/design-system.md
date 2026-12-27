@@ -1,6 +1,6 @@
 # DESIGN-SYSTEM — Calculadora de Desconto
 
-> Todo o conteúdo visual é **Decisão proposta** (a planilha não define identidade visual). Rótulos e mensagens de negócio vêm da planilha e não devem ser reescritos. Ver [FLOW](07-FLOW.md) e [RULES](03-RULES.md).
+> Todo o conteúdo visual é **Decisão proposta** (a planilha não define identidade visual). Rótulos e mensagens de negócio vêm da planilha e não devem ser reescritos. Ver [FLOW](../architecture/fluxos.md) e [RULES](rules.md).
 
 ## 1. Princípios
 

@@ -15,7 +15,7 @@ O Windows pode avisar na primeira abertura: o instalador ainda não tem assinatu
 
 O instalador não apaga o banco em `%LOCALAPPDATA%\CalculadoraDesconto\dados.db`.
 
-## Regras (resumo — detalhes em `docs/03-RULES.md`)
+## Regras (resumo — detalhes em `docs/product/rules.md`)
 
 Dois modos, escolhidos na tela:
 
@@ -32,7 +32,7 @@ Dois modos, escolhidos na tela:
 | `src/CalculadoraDesconto.Data` | SQLite (`Microsoft.Data.Sqlite`): esquema, seed da planilha, repositórios, histórico, backup |
 | `src/CalculadoraDesconto.App` | WPF/MVVM: calculadora, histórico, edição de preços, temas claro/escuro (`net8.0-windows`) |
 | `tests/CalculadoraDesconto.Tests` | xUnit: paridade TC-01…TC-10, formatação, banco/seed/repositórios |
-| `docs/` | PRD, TRD, RULES, DATABASE, DESIGN-SYSTEM etc. |
+| `docs/` | Documentação do projeto; comece pelo [INDEX](docs/INDEX.md) |
 | `tools/verifica_casos.py` | Confere os casos de teste com aritmética `decimal` exata |
 
 ## Rodar e testar
@@ -59,4 +59,4 @@ Saída: `dist\CalculadoraDesconto.exe` (não exige .NET instalado). O workflow `
 
 ## Status
 
-Versão 1.1.1 (instalador em [releases](https://github.com/adilsonpvh-ai/calculadora-desconto/releases)). 100 testes verdes no CI em 03/11/2026. Pendências: conferência no Excel, assinatura, teste em Windows limpo e T-043 a T-046 (`docs/11-TASKS.md`).
+Versão 1.1.1 (instalador em [releases](https://github.com/adilsonpvh-ai/calculadora-desconto/releases)). 100 testes verdes no CI em 03/11/2026. Pendências: conferência no Excel, assinatura, teste em Windows limpo e T-043 a T-046 (`docs/work/tasks.md`).
